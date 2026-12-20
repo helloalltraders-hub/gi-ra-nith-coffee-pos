@@ -230,6 +230,7 @@
     }
 
     .menu-item {
+      position: relative;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -240,7 +241,8 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      min-height: 138px;
+      min-height: 108px;
+      overflow: visible;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
@@ -249,6 +251,10 @@
       border-color: rgba(251, 191, 36, 0.42);
     }
     .menu-item:active { transform: scale(0.97); }
+
+    .menu-item--americano {
+      padding-right: 108px;
+    }
 
     .menu-top {
       display: flex;
@@ -283,8 +289,8 @@
     }
 
     .menu-thumb-right {
-      width: 104px;
-      height: 104px;
+      width: 64px;
+      height: 64px;
       padding: 2px;
       border-radius: 12px;
       object-fit: contain;
@@ -295,10 +301,24 @@
       flex-shrink: 0;
     }
 
+    .menu-item--americano .menu-thumb-right {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 112px;
+      height: 112px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
     @media (min-width: 640px) {
-      .menu-thumb-right {
-        width: 112px;
-        height: 112px;
+      .menu-item--americano {
+        padding-right: 122px;
+      }
+      .menu-item--americano .menu-thumb-right {
+        width: 124px;
+        height: 124px;
       }
     }
 
@@ -666,10 +686,11 @@
       });
 
       filtered.forEach(item => {
+        const isAmericano = item.nameEn === "Iced Americano";
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "menu-item";
-        const imgSrc = item.image || DEFAULT_IMAGE;
+        btn.className = "menu-item" + (isAmericano ? " menu-item--americano" : "");
+        const imgSrc = item.image || "";
         const thumbHtml = imgSrc
           ? `<img class="menu-thumb-right" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.style.display='none'" />`
           : "";
