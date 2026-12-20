@@ -231,8 +231,9 @@
 
     .menu-item {
       position: relative;
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: transparent;
+      border: none;
+      box-shadow: none;
       border-radius: 16px;
       padding: 12px;
       color: var(--text);
@@ -244,17 +245,21 @@
       min-height: 108px;
       overflow: hidden;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      transition: transform 0.12s ease;
     }
-    .menu-item:hover {
-      background: var(--card-hover);
-      border-color: rgba(251, 191, 36, 0.42);
+    .menu-item:hover,
+    .menu-item:focus,
+    .menu-item:active {
+      background: transparent;
+      border: none;
+      box-shadow: none;
     }
     .menu-item:active { transform: scale(0.97); }
 
     .menu-top {
       position: relative;
       z-index: 1;
+      background: transparent;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -263,6 +268,7 @@
     }
 
     .menu-name {
+      background: transparent;
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -273,11 +279,13 @@
       flex: 1;
     }
     .menu-kh {
+      background: transparent;
       font-family: var(--font-kh);
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .menu-en {
+      background: transparent;
       color: #cbd5e1;
       font-size: 11px;
       font-weight: 600;
@@ -309,6 +317,8 @@
       pointer-events: none;
       z-index: 0;
       opacity: 0.35;
+      background: transparent;
+      border: none;
     }
 
     @media (min-width: 640px) {
@@ -321,26 +331,31 @@
     .menu-footer {
       position: relative;
       z-index: 1;
+      background: transparent;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
     }
     .menu-price {
+      background: transparent;
       color: var(--gold);
       font-weight: 700;
       font-size: 13px;
       font-family: var(--font-en);
     }
     .menu-add {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: var(--accent-soft);
+      width: auto;
+      height: auto;
+      padding: 0 2px;
+      border-radius: 0;
+      background: transparent;
+      border: none;
       color: #93c5fd;
-      display: grid;
+      display: inline-grid;
       place-items: center;
-      font-size: 15px;
+      font-size: 18px;
+      line-height: 1;
       font-weight: 700;
       font-family: var(--font-en);
     }
