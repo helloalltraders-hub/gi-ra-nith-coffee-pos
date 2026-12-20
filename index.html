@@ -240,7 +240,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      min-height: 108px;
+      min-height: 138px;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
@@ -250,22 +250,12 @@
     }
     .menu-item:active { transform: scale(0.97); }
 
-    .menu-item--featured {
-      min-height: 162px;
-      border-color: rgba(251, 191, 36, 0.28);
-    }
-
     .menu-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .menu-top--featured {
-      align-items: flex-start;
       gap: 8px;
+      min-width: 0;
     }
 
     .menu-name {
@@ -293,8 +283,8 @@
     }
 
     .menu-thumb-right {
-      width: 64px;
-      height: 64px;
+      width: 104px;
+      height: 104px;
       padding: 2px;
       border-radius: 12px;
       object-fit: contain;
@@ -305,15 +295,10 @@
       flex-shrink: 0;
     }
 
-    .menu-item--featured .menu-thumb-right {
-      width: 112px;
-      height: 112px;
-    }
-
     @media (min-width: 640px) {
-      .menu-item--featured .menu-thumb-right {
-        width: 124px;
-        height: 124px;
+      .menu-thumb-right {
+        width: 112px;
+        height: 112px;
       }
     }
 
@@ -584,7 +569,7 @@
       { nameKh: "តែបៃតង ក្ដៅ", nameEn: "Hot Green Tea", priceKhr: 6000, cat: "tea", isHot: true },
       { nameKh: "សូកូឡា ក្ដៅ", nameEn: "Hot Chocolate", priceKhr: 6000, cat: "tea", isHot: true },
       { nameKh: "កាហ្វេ ទឹកដោះគោ", nameEn: "Coffee Milk", priceKhr: 6000, cat: "coffee" },
-      { nameKh: "អាយ អាមេរិកខេណូ", nameEn: "Iced Americano", priceKhr: 5000, cat: "coffee", image: DEFAULT_IMAGE, featured: true },
+      { nameKh: "អាយ អាមេរិកខេណូ", nameEn: "Iced Americano", priceKhr: 5000, cat: "coffee", image: DEFAULT_IMAGE },
       { nameKh: "អាយ អេប្រេសសូ", nameEn: "Iced Espresso", priceKhr: 5000, cat: "coffee" },
       { nameKh: "អាយ ខាពូឈីណូ", nameEn: "Iced Cappuccino", priceKhr: 6000, cat: "coffee" },
       { nameKh: "អាយ ឡាតេ", nameEn: "Iced Latte", priceKhr: 6000, cat: "coffee" },
@@ -683,14 +668,14 @@
       filtered.forEach(item => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "menu-item" + (item.featured ? " menu-item--featured" : "");
-        const imgSrc = item.image || "";
+        btn.className = "menu-item";
+        const imgSrc = item.image || DEFAULT_IMAGE;
         const thumbHtml = imgSrc
           ? `<img class="menu-thumb-right" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.style.display='none'" />`
           : "";
 
         btn.innerHTML =
-          `<span class="menu-top${item.featured ? " menu-top--featured" : ""}">` +
+          `<span class="menu-top">` +
             `<span class="menu-name">` +
               `<span class="menu-kh">${item.nameKh}</span>` +
               `<span class="menu-en">${item.nameEn}</span>` +
