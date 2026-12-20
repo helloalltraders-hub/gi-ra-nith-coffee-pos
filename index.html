@@ -230,17 +230,20 @@
     }
 
     .menu-item {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px;
+      padding: 13px;
       color: var(--text);
       text-align: left;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      min-height: 98px;
+      min-height: 122px;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
@@ -250,20 +253,41 @@
     }
     .menu-item:active { transform: scale(0.97); }
 
+    .menu-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.52;
+      transform: scale(1.04);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .menu-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(11, 17, 32, 0.42) 0%,
+        rgba(11, 17, 32, 0.78) 62%,
+        rgba(11, 17, 32, 0.92) 100%
+      );
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .menu-top,
+    .menu-footer {
+      position: relative;
+      z-index: 2;
+    }
+
     .menu-top {
       display: flex;
       align-items: center;
-      gap: 8px;
       min-width: 0;
-    }
-
-    .menu-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      object-fit: cover;
-      background: rgba(15, 23, 42, 0.7);
-      flex-shrink: 0;
     }
 
     .menu-name {
@@ -271,9 +295,10 @@
       flex-direction: column;
       gap: 2px;
       font-weight: 700;
-      font-size: 13px;
-      line-height: 1.3;
+      font-size: 13.5px;
+      line-height: 1.35;
       min-width: 0;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
     }
     .menu-kh {
       font-family: var(--font-kh);
@@ -281,8 +306,8 @@
       text-overflow: ellipsis;
     }
     .menu-en {
-      color: #cbd5e1;
-      font-size: 11px;
+      color: #e2e8f0;
+      font-size: 11.5px;
       font-weight: 600;
       font-family: var(--font-en);
       overflow: hidden;
@@ -300,12 +325,14 @@
       font-weight: 700;
       font-size: 13px;
       font-family: var(--font-en);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
     }
     .menu-add {
       width: 26px;
       height: 26px;
       border-radius: 8px;
-      background: var(--accent-soft);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(147, 197, 253, 0.35);
       color: #93c5fd;
       display: grid;
       place-items: center;
@@ -657,11 +684,14 @@
         btn.type = "button";
         btn.className = "menu-item";
         const imgSrc = item.image || DEFAULT_IMAGE;
-        const thumbHtml = `<img class="menu-thumb" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.remove()" />`;
+        const bgHtml = imgSrc
+          ? `<img class="menu-bg-img" src="${imgSrc}" alt="" loading="lazy" onerror="this.remove(); const ov = this.parentElement.querySelector('.menu-bg-overlay'); if (ov) ov.remove();" />` +
+            `<span class="menu-bg-overlay" aria-hidden="true"></span>`
+          : "";
 
         btn.innerHTML =
+          bgHtml +
           `<span class="menu-top">` +
-            thumbHtml +
             `<span class="menu-name">` +
               `<span class="menu-kh">${item.nameKh}</span>` +
               `<span class="menu-en">${item.nameEn}</span>` +
