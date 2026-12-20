@@ -240,7 +240,6 @@
       border-bottom-color: rgba(15, 23, 42, 0.92);
       border-radius: 17px;
       padding: 12px;
-      padding-right: 92px;
       color: var(--text);
       text-align: left;
       display: flex;
@@ -282,6 +281,14 @@
         0 3px 0 #070c17,
         0 6px 12px rgba(0, 0, 0, 0.45),
         inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .menu-item--has-img {
+      padding-right: 88px;
+    }
+
+    .menu-item--americano {
+      padding-right: 108px;
     }
 
     .menu-top {
@@ -328,8 +335,8 @@
       right: 4px;
       top: 50%;
       transform: translateY(-50%);
-      width: 96px;
-      height: 96px;
+      width: 82px;
+      height: 82px;
       padding: 2px;
       border-radius: 12px;
       object-fit: contain;
@@ -342,18 +349,18 @@
       opacity: 1;
     }
 
-    .menu-item--americano {
-      padding-right: 108px;
-    }
     .menu-item--americano .menu-thumb-right {
       width: 112px;
       height: 112px;
     }
 
     @media (min-width: 640px) {
+      .menu-item--has-img {
+        padding-right: 98px;
+      }
       .menu-thumb-right {
-        width: 108px;
-        height: 108px;
+        width: 92px;
+        height: 92px;
       }
       .menu-item--americano {
         padding-right: 122px;
@@ -617,6 +624,7 @@
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4wSoxPcd4traeMMdTT2lHOqPJhxM6PJVT9TUFTMDOxoCZy2JVqe_aws4ZZSB5FLgF/exec";
     const IMAGE_BASE_URL = "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/";
+    const IMAGE_VERSION = "1";
     const EXCHANGE_RATE = 4100;
     const SWEETS = ["0%", "10%", "25%", "40%", "50%", "75%", "100%"];
     const CATEGORIES = [
@@ -638,7 +646,7 @@
       { nameKh: "ហត ម៉ាតឆា ឡាតេ", nameEn: "Hot Matcha Latte", priceKhr: 6000, cat: "tea", isHot: true, image: "hot-matcha-latte.png" },
       { nameKh: "តែបៃតង ក្ដៅ", nameEn: "Hot Green Tea", priceKhr: 6000, cat: "tea", isHot: true, image: "hot-green-tea.png" },
       { nameKh: "សូកូឡា ក្ដៅ", nameEn: "Hot Chocolate", priceKhr: 6000, cat: "tea", isHot: true, image: "hot-chocolate.png" },
-      { nameKh: "កាហ្វេ ទឹកដោះគោ", nameEn: "Coffee Milk", priceKhr: 6000, cat: "coffee", image: "coffee-milk.png" },
+      { nameKh: "កាហ្វេ ទឹកដោះគោ", nameEn: "Milk Coffee", priceKhr: 6000, cat: "coffee", image: "milk-coffee.png" },
       { nameKh: "អាយ អាមេរិកខេណូ", nameEn: "Iced Americano", priceKhr: 5000, cat: "coffee", image: "iced-americano.png" },
       { nameKh: "អាយ អេប្រេសសូ", nameEn: "Iced Espresso", priceKhr: 5000, cat: "coffee", image: "iced-espresso.png" },
       { nameKh: "អាយ ខាពូឈីណូ", nameEn: "Iced Cappuccino", priceKhr: 6000, cat: "coffee", image: "iced-cappuccino.png" },
@@ -684,8 +692,10 @@
 
     function resolveImageUrl(image) {
       if (!image) return "";
-      if (/^https?:\/\//i.test(image)) return image;
-      return IMAGE_BASE_URL + image.replace(/^\/+/, "");
+      const base = /^https?:\/\//i.test(image)
+        ? image
+        : IMAGE_BASE_URL + image.replace(/^\/+/, "");
+      return IMAGE_VERSION ? `${base}?v=${encodeURIComponent(IMAGE_VERSION)}` : base;
     }
 
     function init() {
@@ -743,12 +753,17 @@
 
       filtered.forEach(item => {
         const isAmericano = item.nameEn === "Iced Americano";
+        const imgSrc = resolveImageUrl(item.image);
+        const hasImg = Boolean(imgSrc);
+
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "menu-item" + (isAmericano ? " menu-item--americano" : "");
-        const imgSrc = resolveImageUrl(item.image);
-        const thumbHtml = imgSrc
-          ? `<img class="menu-thumb-right" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.style.display='none'" />`
+        btn.className =
+          "menu-item" +
+          (isAmericano ? " menu-item--americano" : hasImg ? " menu-item--has-img" : "");
+
+        const thumbHtml = hasImg
+          ? `<img class="menu-thumb-right" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.remove();this.closest('.menu-item')?.classList.remove('menu-item--has-img','menu-item--americano');" />`
           : "";
 
         btn.innerHTML =
