@@ -239,14 +239,14 @@
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-bottom-color: rgba(15, 23, 42, 0.92);
       border-radius: 17px;
-      padding: 12px;
+      padding: 12px 108px 12px 12px;
       color: var(--text);
       text-align: left;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      min-height: 108px;
+      min-height: 112px;
       overflow: visible;
       cursor: pointer;
       box-shadow:
@@ -323,8 +323,12 @@
     }
 
     .menu-thumb-right {
-      width: 64px;
-      height: 64px;
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 112px;
+      height: 112px;
       padding: 2px;
       border-radius: 12px;
       object-fit: contain;
@@ -332,25 +336,16 @@
       background: transparent;
       border: none;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
-      flex-shrink: 0;
-    }
-
-    .menu-item--americano .menu-thumb-right {
-      position: absolute;
-      right: 4px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 112px;
-      height: 112px;
       pointer-events: none;
       z-index: 2;
       opacity: 1;
-      background: transparent;
-      border: none;
     }
 
     @media (min-width: 640px) {
-      .menu-item--americano .menu-thumb-right {
+      .menu-item {
+        padding-right: 122px;
+      }
+      .menu-thumb-right {
         width: 124px;
         height: 124px;
       }
