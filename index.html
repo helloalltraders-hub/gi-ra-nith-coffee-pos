@@ -246,8 +246,8 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      min-height: 108px;
-      overflow: visible;
+      min-height: 112px;
+      overflow: hidden;
       cursor: pointer;
       box-shadow:
         0 7px 0 #070c17,
@@ -332,27 +332,25 @@
       background: transparent;
       border: none;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+      pointer-events: none;
       flex-shrink: 0;
+      z-index: 2;
+      opacity: 1;
     }
 
     .menu-item--americano .menu-thumb-right {
-      position: absolute;
-      right: 4px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 112px;
-      height: 112px;
-      pointer-events: none;
-      z-index: 2;
-      opacity: 1;
-      background: transparent;
-      border: none;
+      width: 72px;
+      height: 72px;
     }
 
     @media (min-width: 640px) {
+      .menu-thumb-right {
+        width: 72px;
+        height: 72px;
+      }
       .menu-item--americano .menu-thumb-right {
-        width: 124px;
-        height: 124px;
+        width: 80px;
+        height: 80px;
       }
     }
 
@@ -364,14 +362,6 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-    }
-    .menu-price {
-      background: transparent;
-      color: var(--gold);
-      font-weight: 700;
-      font-size: 13px;
-      font-family: var(--font-en);
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
     }
     .menu-add {
       width: 28px;
@@ -386,7 +376,17 @@
       line-height: 1;
       font-weight: 700;
       font-family: var(--font-en);
+      flex-shrink: 0;
       box-shadow: 0 3px 0 #1d4ed8, 0 5px 10px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .menu-price {
+      background: transparent;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+      font-family: var(--font-en);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
     }
 
     .cart-panel {
@@ -608,7 +608,8 @@
 
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4wSoxPcd4traeMMdTT2lHOqPJhxM6PJVT9TUFTMDOxoCZy2JVqe_aws4ZZSB5FLgF/exec";
-    const DEFAULT_IMAGE = "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/iced-americano.png";
+    const IMAGE_BASE_URL = "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/";
+    const IMAGE_VERSION = "1";
     const EXCHANGE_RATE = 4100;
     const SWEETS = ["0%", "10%", "25%", "40%", "50%", "75%", "100%"];
     const CATEGORIES = [
@@ -674,6 +675,14 @@
       return Math.ceil((rawUsd - 1e-9) * 4) / 4;
     }
 
+    function resolveImageUrl(image) {
+      if (!image) return "";
+      const base = /^https?:\/\//i.test(image)
+        ? image
+        : IMAGE_BASE_URL + image.replace(/^\/+/, "");
+      return IMAGE_VERSION ? `${base}?v=${encodeURIComponent(IMAGE_VERSION)}` : base;
+    }
+
     function init() {
       renderCategories();
       renderSweetness();
@@ -729,25 +738,26 @@
 
       filtered.forEach(item => {
         const isAmericano = item.nameEn === "Iced Americano";
+        const imgSrc = resolveImageUrl(item.image);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "menu-item" + (isAmericano ? " menu-item--americano" : "");
-        const imgSrc = item.image || "";
+
         const thumbHtml = imgSrc
-          ? `<img class="menu-thumb-right" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.style.display='none'" />`
+          ? `<img class="menu-thumb-right" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.remove();" />`
           : "";
 
         btn.innerHTML =
-          thumbHtml +
           `<span class="menu-top">` +
             `<span class="menu-name">` +
               `<span class="menu-kh">${item.nameKh}</span>` +
               `<span class="menu-en">${item.nameEn}</span>` +
             `</span>` +
+            thumbHtml +
           `</span>` +
           `<span class="menu-footer">` +
-            `<span class="menu-price">${item.priceKhr.toLocaleString()} ៛</span>` +
             `<span class="menu-add">+</span>` +
+            `<span class="menu-price">${item.priceKhr.toLocaleString()} ៛</span>` +
           `</span>`;
         btn.onclick = () => addToCart(item);
         grid.appendChild(btn);
