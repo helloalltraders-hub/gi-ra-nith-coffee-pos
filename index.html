@@ -239,7 +239,7 @@
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-bottom-color: rgba(15, 23, 42, 0.92);
       border-radius: 17px;
-      padding: 12px 98px 12px 12px;
+      padding: 12px;
       color: var(--text);
       text-align: left;
       display: flex;
@@ -289,7 +289,7 @@
       background: transparent;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       min-width: 0;
     }
@@ -322,36 +322,6 @@
       text-overflow: ellipsis;
     }
 
-    .menu-thumb-right {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 78px;
-      height: 78px;
-      padding: 2px;
-      border-radius: 12px;
-      object-fit: contain;
-      object-position: center;
-      background: transparent;
-      border: none;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
-      pointer-events: none;
-      z-index: 2;
-      opacity: 1;
-    }
-
-    @media (min-width: 640px) {
-      .menu-item {
-        padding-right: 118px;
-      }
-      .menu-thumb-right {
-        right: 16px;
-        width: 92px;
-        height: 92px;
-      }
-    }
-
     .menu-footer {
       position: relative;
       z-index: 1;
@@ -359,7 +329,26 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+    }
+    .menu-left-action {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .menu-thumb-left {
+      width: 48px;
+      height: 48px;
+      padding: 2px;
+      border-radius: 10px;
+      object-fit: contain;
+      object-position: center;
+      background: transparent;
+      border: none;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55));
+      pointer-events: none;
+      flex-shrink: 0;
     }
     .menu-price {
       background: transparent;
@@ -368,6 +357,7 @@
       font-size: 13px;
       font-family: var(--font-en);
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+      white-space: nowrap;
     }
     .menu-add {
       width: 28px;
@@ -382,6 +372,7 @@
       line-height: 1;
       font-weight: 700;
       font-family: var(--font-en);
+      flex-shrink: 0;
       box-shadow: 0 3px 0 #1d4ed8, 0 5px 10px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
 
@@ -737,11 +728,10 @@
         btn.className = "menu-item" + (isAmericano ? " menu-item--americano" : "");
         const imgSrc = resolveImageUrl(item.image);
         const thumbHtml = imgSrc
-          ? `<img class="menu-thumb-right" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.style.display='none'" />`
+          ? `<img class="menu-thumb-left" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.style.display='none'" />`
           : "";
 
         btn.innerHTML =
-          thumbHtml +
           `<span class="menu-top">` +
             `<span class="menu-name">` +
               `<span class="menu-kh">${item.nameKh}</span>` +
@@ -749,8 +739,11 @@
             `</span>` +
           `</span>` +
           `<span class="menu-footer">` +
+            `<span class="menu-left-action">` +
+              thumbHtml +
+              `<span class="menu-add">+</span>` +
+            `</span>` +
             `<span class="menu-price">${item.priceKhr.toLocaleString()} ៛</span>` +
-            `<span class="menu-add">+</span>` +
           `</span>`;
         btn.onclick = () => addToCart(item);
         grid.appendChild(btn);
