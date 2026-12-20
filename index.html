@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Gi Ra Nith Coffee POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "KhmerOSBattambangLocal";
+      src: local("Khmer OS Battambang"), local("KhmerOSBattambang");
+      unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D;
+    }
+    @font-face {
+      font-family: "KhmerWebFallback";
+      src: local("Noto Sans Khmer");
+      unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D;
+    }
+
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #172033;
+      --card-hover: #1e2a42;
+      --border: rgba(148, 163, 184, 0.16);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --caramel: #d97706;
+      --gold: #fbbf24;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --font-kh: "KhmerOSBattambangLocal", "Khmer OS Battambang", "KhmerWebFallback", "Noto Sans Khmer", sans-serif;
+      --font-en: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-app: var(--font-kh), var(--font-en);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--font-app);
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(217, 119, 6, 0.14), transparent 36%),
+        radial-gradient(circle at top right, rgba(59, 130, 246, 0.12), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      padding-bottom: 275px;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(14px);
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub-en {
+      font-family: var(--font-en);
+      color: #64748b;
+      font-size: 10px;
+    }
+
+    .btn-summary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.25);
+      cursor: pointer;
+    }
+    .btn-summary:active { transform: scale(0.97); }
+    .btn-summary:disabled { opacity: 0.5; }
+
+    .controls-wrap {
+      padding: 12px 16px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .category-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .category-bar::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: var(--gold);
+    }
+
+    .sweet-card {
+      background: rgba(23, 32, 51, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .sweet-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .sweetness-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sweet-btn {
+      flex: 1 1 48px;
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+      font-family: var(--font-en);
+      cursor: pointer;
+    }
+    .sweet-btn.active {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 10px 16px 14px;
+    }
+
+    .menu-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 98px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .menu-item:hover {
+      background: var(--card-hover);
+      border-color: rgba(251, 191, 36, 0.42);
+    }
+    .menu-item:active { transform: scale(0.97); }
+
+    .menu-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .menu-thumb,
+    .menu-thumb-placeholder {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .menu-thumb {
+      object-fit: cover;
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .menu-thumb-placeholder {
+      background: rgba(245, 158, 11, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .menu-name {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.3;
+      min-width: 0;
+    }
+    .menu-kh {
+      font-family: var(--font-kh);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-en {
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-en);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .menu-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .menu-price {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+      font-family: var(--font-en);
+    }
+    .menu-add {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: #93c5fd;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: var(--font-en);
+    }
+
+    .cart-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 20px;
+      z-index: 30;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cart-pill {
+      background: var(--accent-soft);
+      color: #93c5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-family: var(--font-en);
+    }
+
+    .cart-list {
+      max-height: 116px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+    }
+
+    .cart-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      padding: 12px 0;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      gap: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .cart-row.selected {
+      background: rgba(59, 130, 246, 0.14);
+      outline: 1px solid rgba(96, 165, 250, 0.65);
+    }
+    .cart-item-title { line-height: 1.3; flex: 1; min-width: 0; }
+
+    .cart-sweet-select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--font-en);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      font-family: var(--font-en);
+    }
+    .qty-sub { color: var(--gold); font-weight: 700; margin-right: 2px; }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      font-family: var(--font-en);
+      cursor: pointer;
+    }
+    .qty-minus { background: #dc2626; }
+    .qty-plus { background: #2563eb; }
+
+    .totals {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 2px 9px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .khr {
+      color: var(--gold);
+      font-size: 17.5px;
+      font-weight: 800;
+    }
+    .usd {
+      color: #34d399;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: var(--font-en);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+    }
+    select.pay-select, .btn-clear, .btn-checkout {
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      height: 46px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    select.pay-select {
+      flex: 1.45 1 0;
+      width: auto;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .btn-clear {
+      flex: 0.75 1 0;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 0 12px;
+      font-size: 12.5px;
+    }
+    .btn-checkout {
+      flex: 0.85 1 0;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 12.5px;
+      padding: 0 10px;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+    .btn-checkout:disabled { opacity: 0.5; }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">☕</div>
+      <div class="brand-text">
+        <h1 class="brand-title">Gi Ra Nith Coffee</h1>
+        <div class="brand-sub">មិត្តភាពល្អ កាហ្វេល្អ ថ្ងៃល្អ</div>
+        <div class="brand-sub brand-sub-en">Good friends, good coffee, good days.</div>
+      </div>
+    </div>
+    <button class="btn-summary" id="summaryBtn" type="button" onclick="sendDailySummary()">📊 បិទបញ្ជី</button>
+  </header>
+
+  <div class="controls-wrap">
+    <input
+      class="search-input"
+      id="searchInput"
+      type="search"
+      placeholder="ស្វែងរកភេសជ្ជៈ (ខ្មែរ / English)..."
+      oninput="renderMenu()"
+    />
+
+    <div class="category-bar" id="categoryBar"></div>
+
+    <div class="sweet-card">
+      <div class="sweet-label">កម្រិតផ្អែម (ចុចលើ item ក្នុង Cart ដើម្បីប្ដូរ)</div>
+      <div class="sweetness-bar" id="sweetnessBar"></div>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="menuGrid"></div>
+
+  <div class="cart-panel">
+    <div class="cart-header">
+      <span>កន្ត្រកទំនិញ / Order Cart</span>
+      <span class="cart-pill" id="cartCountBadge">0 cups</span>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="totals">
+      <div class="khr" id="totalKhr">សរុប: 0 ៛</div>
+      <div class="usd" id="totalUsd">$0.00</div>
+    </div>
+    <div class="actions">
+      <select class="pay-select" id="paymentMethod">
+        <option value="ABA KHQR">ABA KHQR</option>
+        <option value="ACLEDA KHQR">ACLEDA KHQR</option>
+        <option value="KB PRASAC KHQR">KB PRASAC KHQR</option>
+        <option value="សាច់ប្រាក់ (Cash)">សាច់ប្រាក់ / Cash</option>
+      </select>
+      <button class="btn-clear" type="button" onclick="clearCart()">លុប / Clear</button>
+      <button class="btn-checkout" id="checkoutBtn" type="button" onclick="checkout()">✅ គិតលុយ</button>
+    </div>
+    <div class="status" id="statusText">រួចរាល់សម្រាប់ការលក់ / Ready</div>
+  </div>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxcBtkw-2eMo_ANu0gK3GLqg1Ik02XOkOfVqoa6vrYpl271I2QRNUZ6cHxoRVZRHGYH/exec";
+    const EXCHANGE_RATE = 4100;
+    const SWEETS = ["0%", "10%", "25%", "40%", "50%", "75%", "100%"];
+    const CATEGORIES = [
+      { id: "all", label: "ទាំងអស់" },
+      { id: "hot", label: "ក្ដៅ" },
+      { id: "coffee", label: "កាហ្វេ" },
+      { id: "tea", label: "តែ & ទឹកដោះគោ" },
+      { id: "frappe", label: "ក្រឡុក" },
+      { id: "soda", label: "សូដា" }
+    ];
+
+    const MENU = [
+      { nameKh: "ហត អាមេរិកខេណូ", nameEn: "Hot Americano", priceKhr: 6000, cat: "coffee", isHot: true },
+      { nameKh: "ហត អេប្រេសសូ", nameEn: "Hot Espresso", priceKhr: 6000, cat: "coffee", isHot: true },
+      { nameKh: "ហត ខាពូឈីណូ", nameEn: "Hot Cappuccino", priceKhr: 6000, cat: "coffee", isHot: true },
+      { nameKh: "ហត ឡាតេ", nameEn: "Hot Latte", priceKhr: 6000, cat: "coffee", isHot: true },
+      { nameKh: "ហត ម៉ូកា", nameEn: "Hot Mocha", priceKhr: 6000, cat: "coffee", isHot: true },
+      { nameKh: "ហត ម៉ាឈីអាតូ", nameEn: "Hot Macchiato", priceKhr: 6000, cat: "coffee", isHot: true },
+      { nameKh: "ហត ម៉ាតឆា ឡាតេ", nameEn: "Hot Matcha Latte", priceKhr: 6000, cat: "tea", isHot: true },
+      { nameKh: "តែបៃតង ក្ដៅ", nameEn: "Hot Green Tea", priceKhr: 6000, cat: "tea", isHot: true },
+      { nameKh: "សូកូឡា ក្ដៅ", nameEn: "Hot Chocolate", priceKhr: 6000, cat: "tea", isHot: true },
+      { nameKh: "កាហ្វេ ទឹកដោះគោ", nameEn: "Coffee Milk", priceKhr: 6000, cat: "coffee" },
+      { nameKh: "អាយ អាមេរិកខេណូ", nameEn: "Iced Americano", priceKhr: 5000, cat: "coffee", image: "./images/iced-americano.jpg" },
+      { nameKh: "អាយ អេប្រេសសូ", nameEn: "Iced Espresso", priceKhr: 5000, cat: "coffee" },
+      { nameKh: "អាយ ខាពូឈីណូ", nameEn: "Iced Cappuccino", priceKhr: 6000, cat: "coffee" },
+      { nameKh: "អាយ ឡាតេ", nameEn: "Iced Latte", priceKhr: 6000, cat: "coffee" },
+      { nameKh: "សូកូឡា ឡាតេ", nameEn: "Chocolate Latte", priceKhr: 6000, cat: "coffee" },
+      { nameKh: "កាម៉ាប់ ម៉ាប់", nameEn: "Cocoa Sticky", priceKhr: 6000, cat: "coffee" },
+      { nameKh: "អាយ ម៉ូកា", nameEn: "Iced Mocha", priceKhr: 6000, cat: "coffee" },
+      { nameKh: "អាយ ម៉ាឈីអាតូ", nameEn: "Iced Macchiato", priceKhr: 6000, cat: "coffee" },
+      { nameKh: "ម៉ាតឆា ឡាតេ", nameEn: "Matcha Latte", priceKhr: 6000, cat: "tea" },
+      { nameKh: "ម៉ាតឆា ស្ត្របឺរី", nameEn: "Matcha Strawberry", priceKhr: 7000, cat: "tea" },
+      { nameKh: "ផាសិន ទឹកដោះគោ", nameEn: "Passion Milk", priceKhr: 4000, cat: "tea" },
+      { nameKh: "សារ៉ូ ទឹកដោះគោ", nameEn: "Pink Milk", priceKhr: 4000, cat: "tea" },
+      { nameKh: "តែទឹកឃ្មុំ ក្រូចឆ្មារ", nameEn: "Honey Lemon Tea", priceKhr: 5000, cat: "tea" },
+      { nameKh: "តែម្លិះ ទឹកឃ្មុំ", nameEn: "Jasmine Honey Tea", priceKhr: 5000, cat: "tea" },
+      { nameKh: "តែបៃតង ទឹកដោះគោ", nameEn: "Green Tea Milk", priceKhr: 4000, cat: "tea" },
+      { nameKh: "តែក្រហម ទឹកដោះគោ", nameEn: "Red Tea Milk", priceKhr: 4000, cat: "tea" },
+      { nameKh: "មៀល ធី", nameEn: "Milk Tea", priceKhr: 5000, cat: "tea" },
+      { nameKh: "តែ ក្រូចឆ្មារ", nameEn: "Lemon Tea", priceKhr: 3000, cat: "tea" },
+      { nameKh: "ស្ត្របឺរី ក្រឡុក", nameEn: "Strawberry Frappe", priceKhr: 6000, cat: "frappe" },
+      { nameKh: "អូវ៉ាន់ទីន ក្រឡុក", nameEn: "Ovaltine Frappe", priceKhr: 6000, cat: "frappe" },
+      { nameKh: "ផាសិន ក្រឡុក", nameEn: "Passion Frappe", priceKhr: 6000, cat: "frappe" },
+      { nameKh: "ប័រ ក្រឡុក", nameEn: "Avocado Frappe", priceKhr: 6000, cat: "frappe" },
+      { nameKh: "ដូង ក្រឡុក", nameEn: "Coconut Frappe", priceKhr: 6000, cat: "frappe" },
+      { nameKh: "ស្រ្តបឺរី សូដា", nameEn: "Strawberry Soda", priceKhr: 5000, cat: "soda" },
+      { nameKh: "ផាសិន សូដា", nameEn: "Passion Soda", priceKhr: 5000, cat: "soda" },
+      { nameKh: "ប្លូរ ហាវៃ សូដា", nameEn: "Blue Hawaii Soda", priceKhr: 5000, cat: "soda" },
+      { nameKh: "ប្លូរបឺរី សូដា", nameEn: "Blueberry Soda", priceKhr: 5000, cat: "soda" }
+    ];
+
+    let selectedCategory = "all";
+    let selectedSweet = "100%";
+    let selectedCartIdx = null;
+    let cart = [];
+
+    function formatDisplayName(item) {
+      return `${item.nameKh} / ${item.nameEn}`;
+    }
+
+    function roundUpQuarterUsd(rawUsd) {
+      if (rawUsd <= 0) return 0;
+      return Math.ceil((rawUsd - 1e-9) * 4) / 4;
+    }
+
+    function init() {
+      renderCategories();
+      renderSweetness();
+      renderMenu();
+      renderCart();
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-btn" + (cat.id === selectedCategory ? " active" : "");
+        btn.textContent = cat.label;
+        btn.onclick = () => {
+          selectedCategory = cat.id;
+          renderCategories();
+          renderMenu();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderSweetness() {
+      const sweetBar = document.getElementById("sweetnessBar");
+      sweetBar.innerHTML = "";
+      SWEETS.forEach(s => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sweet-btn" + (s === selectedSweet ? " active" : "");
+        btn.textContent = s;
+        btn.onclick = () => applySweetness(s);
+        sweetBar.appendChild(btn);
+      });
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      grid.innerHTML = "";
+
+      const filtered = MENU.filter(item => {
+        const matchCat =
+          selectedCategory === "all" ||
+          (selectedCategory === "hot" ? Boolean(item.isHot) : item.cat === selectedCategory);
+        const matchQuery =
+          !query ||
+          item.nameKh.toLowerCase().includes(query) ||
+          item.nameEn.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      filtered.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "menu-item";
+        const thumbHtml = item.image
+          ? `<img class="menu-thumb" src="${item.image}" alt="${item.nameEn}" loading="lazy" onerror="this.outerHTML='<div class=\\'menu-thumb-placeholder\\'>☕</div>'" />`
+          : `<div class="menu-thumb-placeholder">☕</div>`;
+
+        btn.innerHTML =
+          `<span class="menu-top">` +
+            thumbHtml +
+            `<span class="menu-name">` +
+              `<span class="menu-kh">${item.nameKh}</span>` +
+              `<span class="menu-en">${item.nameEn}</span>` +
+            `</span>` +
+          `</span>` +
+          `<span class="menu-footer">` +
+            `<span class="menu-price">${item.priceKhr.toLocaleString()} ៛</span>` +
+            `<span class="menu-add">+</span>` +
+          `</span>`;
+        btn.onclick = () => addToCart(item);
+        grid.appendChild(btn);
+      });
+    }
+
+    function applySweetness(newSweet) {
+      selectedSweet = newSweet;
+      renderSweetness();
+      if (selectedCartIdx !== null && cart[selectedCartIdx]) {
+        updateCartItemSweetness(selectedCartIdx, newSweet);
+      }
+    }
+
+    function mergeCart(preferredIdx = 0) {
+      const merged = [];
+      let nextIdx = null;
+
+      cart.forEach((item, idx) => {
+        const found = merged.find(
+          m => m.name === item.name && m.priceKhr === item.priceKhr && m.sweet === item.sweet
+        );
+        if (found) {
+          found.qty += item.qty;
+          if (idx === preferredIdx) nextIdx = merged.indexOf(found);
+        } else {
+          merged.push({ ...item });
+          if (idx === preferredIdx) nextIdx = merged.length - 1;
+        }
+      });
+
+      cart = merged;
+      selectedCartIdx = cart.length ? (nextIdx ?? 0) : null;
+    }
+
+    function addToCart(item) {
+      const name = formatDisplayName(item);
+      const existingIdx = cart.findIndex(
+        c => c.name === name && c.priceKhr === item.priceKhr && c.sweet === selectedSweet
+      );
+      if (existingIdx !== -1) {
+        cart[existingIdx].qty += 1;
+        selectedCartIdx = existingIdx;
+      } else {
+        cart.push({ name, priceKhr: item.priceKhr, sweet: selectedSweet, qty: 1 });
+        selectedCartIdx = cart.length - 1;
+      }
+      renderCart();
+    }
+
+    function updateCartItemSweetness(idx, newSweet) {
+      if (!cart[idx]) return;
+      cart[idx].sweet = newSweet;
+      mergeCart(idx);
+      renderCart();
+    }
+
+    function changeQty(idx, delta) {
+      if (!cart[idx]) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+        selectedCartIdx = cart.length ? Math.min(idx, cart.length - 1) : null;
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      selectedCartIdx = null;
+      renderCart();
+    }
+
+    function getTotals() {
+      const totalKhr = cart.reduce((sum, item) => sum + item.priceKhr * item.qty, 0);
+      const totalCups = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalUsd = roundUpQuarterUsd(totalKhr / EXCHANGE_RATE);
+      return { totalKhr, totalUsd, totalCups };
+    }
+
+    function renderCart() {
+      const list = document.getElementById("cartList");
+      list.innerHTML = "";
+
+      if (!cart.length) {
+        list.innerHTML = `<div class="cart-empty">មិនទាន់មានភេសជ្ជៈក្នុងកន្ត្រកទេ</div>`;
+      } else {
+        cart.forEach((item, idx) => {
+          const subKhr = item.priceKhr * item.qty;
+          const row = document.createElement("div");
+          row.className = "cart-row" + (idx === selectedCartIdx ? " selected" : "");
+          row.onclick = () => {
+            selectedCartIdx = idx;
+            renderCart();
+          };
+
+          const sweetOptions = SWEETS.map(
+            s => `<option value="${s}" ${s === item.sweet ? "selected" : ""}>${s}</option>`
+          ).join("");
+
+          row.innerHTML =
+            `<span class="cart-item-title">${item.name} <b>x${item.qty}</b></span>` +
+            `<span class="qty-controls" onclick="event.stopPropagation()">` +
+              `<select class="cart-sweet-select" onchange="updateCartItemSweetness(${idx}, this.value)">${sweetOptions}</select>` +
+              `<span class="qty-sub">${subKhr.toLocaleString()} ៛</span>` +
+              `<button class="qty-btn qty-minus" type="button" onclick="changeQty(${idx}, -1)">-</button>` +
+              `<button class="qty-btn qty-plus" type="button" onclick="changeQty(${idx}, 1)">+</button>` +
+            `</span>`;
+          list.appendChild(row);
+        });
+      }
+
+      const { totalKhr, totalUsd, totalCups } = getTotals();
+      document.getElementById("cartCountBadge").textContent = `${totalCups} cups`;
+      document.getElementById("totalKhr").textContent = `សរុប: ${totalKhr.toLocaleString()} ៛`;
+      document.getElementById("totalUsd").textContent = `$${totalUsd.toFixed(2)}`;
+    }
+
+    async function postToScript(payload) {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function checkout() {
+      if (!cart.length) return alert("សូមជ្រើសរើសភេសជ្ជៈជាមុនសិន!");
+
+      const btn = document.getElementById("checkoutBtn");
+      const status = document.getElementById("statusText");
+      btn.disabled = true;
+      status.textContent = "⏳ កំពុងរក្សាទុកចូល របាយការណ៍បញ្ជីលក់ & ផ្ញើទៅ Owner...";
+
+      const { totalKhr, totalUsd } = getTotals();
+      const payment = document.getElementById("paymentMethod").value;
+
+      const payload = {
+        action: "new_order",
+        items: cart.map(i => {
+          const lineKhr = i.priceKhr * i.qty;
+          const lineUsd = roundUpQuarterUsd(lineKhr / EXCHANGE_RATE);
+          return {
+            name: i.name,
+            sweet: i.sweet,
+            qty: i.qty,
+            price: lineUsd,
+            priceKhr: lineKhr
+          };
+        }),
+        totalUsd,
+        totalKhr,
+        payment
+      };
+
+      try {
+        const result = await postToScript(payload);
+        if (result.status === "success") {
+          clearCart();
+          status.textContent = `✅ ជោគជ័យ! Order #${result.orderId} បានកត់ចូល របាយការណ៍បញ្ជីលក់`;
+        } else {
+          status.textContent = `❌ កំហុស៖ ${result.message}`;
+        }
+      } catch (err) {
+        status.textContent = `❌ មានបញ្ហាការតភ្ជាប់៖ ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function sendDailySummary() {
+      const btn = document.getElementById("summaryBtn");
+      const status = document.getElementById("statusText");
+      btn.disabled = true;
+      status.textContent = "⏳ កំពុងសរុបបញ្ជីប្រចាំថ្ងៃពី របាយការណ៍លក់...";
+
+      try {
+        const result = await postToScript({ action: "daily_summary" });
+        if (result.status === "success") {
+          status.textContent = "✅ បានផ្ញើរបាយការណ៍បិទបញ្ជីទៅ Owner រួចរាល់!";
+        } else if (result.status === "empty") {
+          status.textContent = "ℹ️ ថ្ងៃនេះមិនទាន់មានទិន្នន័យលក់ក្នុង បញ្ជីរបាយការណ៍ទេ។";
+        } else {
+          status.textContent = `❌ កំហុស៖ ${result.message || "មិនអាចបិទបញ្ជីបាន"}`;
+        }
+      } catch (err) {
+        status.textContent = `❌ បរាជ័យ៖ ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
