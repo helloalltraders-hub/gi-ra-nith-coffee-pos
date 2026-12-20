@@ -230,6 +230,7 @@
     }
 
     .menu-item {
+      position: relative;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -240,7 +241,8 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      min-height: 104px;
+      min-height: 108px;
+      overflow: hidden;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
@@ -251,6 +253,8 @@
     .menu-item:active { transform: scale(0.97); }
 
     .menu-top {
+      position: relative;
+      z-index: 1;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -283,21 +287,50 @@
     }
 
     .menu-thumb-right {
-      width: 54px;
-      height: 54px;
+      width: 64px;
+      height: 64px;
+      padding: 2px;
+      border-radius: 12px;
       object-fit: contain;
       object-position: center;
       background: transparent;
       border: none;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
       flex-shrink: 0;
     }
 
+    .menu-item--americano .menu-thumb-right {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 112px;
+      height: 112px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+
+    @media (min-width: 640px) {
+      .menu-item--americano .menu-thumb-right {
+        width: 124px;
+        height: 124px;
+      }
+    }
+
     .menu-footer {
+      position: relative;
+      z-index: 1;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
+    }
+    .menu-price {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+      font-family: var(--font-en);
     }
     .menu-add {
       width: 26px;
@@ -309,13 +342,6 @@
       place-items: center;
       font-size: 15px;
       font-weight: 700;
-      font-family: var(--font-en);
-      flex-shrink: 0;
-    }
-    .menu-price {
-      color: var(--gold);
-      font-weight: 700;
-      font-size: 13px;
       font-family: var(--font-en);
     }
 
@@ -658,25 +684,26 @@
       });
 
       filtered.forEach(item => {
+        const isAmericano = item.nameEn === "Iced Americano";
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "menu-item";
+        btn.className = "menu-item" + (isAmericano ? " menu-item--americano" : "");
         const imgSrc = item.image || "";
         const thumbHtml = imgSrc
           ? `<img class="menu-thumb-right" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.style.display='none'" />`
           : "";
 
         btn.innerHTML =
+          thumbHtml +
           `<span class="menu-top">` +
             `<span class="menu-name">` +
               `<span class="menu-kh">${item.nameKh}</span>` +
               `<span class="menu-en">${item.nameEn}</span>` +
             `</span>` +
-            thumbHtml +
           `</span>` +
           `<span class="menu-footer">` +
-            `<span class="menu-add">+</span>` +
             `<span class="menu-price">${item.priceKhr.toLocaleString()} ៛</span>` +
+            `<span class="menu-add">+</span>` +
           `</span>`;
         btn.onclick = () => addToCart(item);
         grid.appendChild(btn);
