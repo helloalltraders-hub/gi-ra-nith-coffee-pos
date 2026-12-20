@@ -239,7 +239,7 @@
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-bottom-color: rgba(15, 23, 42, 0.92);
       border-radius: 17px;
-      padding: 12px 108px 12px 12px;
+      padding: 12px 98px 12px 12px;
       color: var(--text);
       text-align: left;
       display: flex;
@@ -247,7 +247,7 @@
       justify-content: space-between;
       gap: 10px;
       min-height: 112px;
-      overflow: visible;
+      overflow: hidden;
       cursor: pointer;
       box-shadow:
         0 7px 0 #070c17,
@@ -324,11 +324,11 @@
 
     .menu-thumb-right {
       position: absolute;
-      right: 4px;
+      right: 12px;
       top: 50%;
       transform: translateY(-50%);
-      width: 112px;
-      height: 112px;
+      width: 78px;
+      height: 78px;
       padding: 2px;
       border-radius: 12px;
       object-fit: contain;
@@ -343,11 +343,12 @@
 
     @media (min-width: 640px) {
       .menu-item {
-        padding-right: 122px;
+        padding-right: 118px;
       }
       .menu-thumb-right {
-        width: 124px;
-        height: 124px;
+        right: 16px;
+        width: 92px;
+        height: 92px;
       }
     }
 
