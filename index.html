@@ -594,6 +594,8 @@
       imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
       defaultImage: "iced-americano.png",
       exchangeRate: 4100,
+      readyStatusText: "រួចរាល់សម្រាប់ការលក់ / Ready",
+      statusResetMs: 4000,
       sweets: ["0%", "10%", "25%", "40%", "50%", "75%", "100%"],
       categories: [
         { id: "all", label: "ទាំងអស់" },
@@ -649,7 +651,8 @@
       category: "all",
       sweet: "100%",
       selectedCartIdx: null,
-      cart: []
+      cart: [],
+      statusResetTimer: null
     };
 
     const dom = {
@@ -690,6 +693,20 @@
       const target = image || APP_CONFIG.defaultImage;
       if (/^https?:\/\//i.test(target)) return target;
       return APP_CONFIG.imageBaseUrl + target.replace(/^\/+/, "");
+    }
+
+    function setTemporaryStatus(message, resetAfterMs = APP_CONFIG.statusResetMs) {
+      dom.statusText.textContent = message;
+      if (state.statusResetTimer !== null) {
+        clearTimeout(state.statusResetTimer);
+        state.statusResetTimer = null;
+      }
+      if (resetAfterMs > 0) {
+        state.statusResetTimer = setTimeout(() => {
+          dom.statusText.textContent = APP_CONFIG.readyStatusText;
+          state.statusResetTimer = null;
+        }, resetAfterMs);
+      }
     }
 
     function bindEvents() {
@@ -941,7 +958,7 @@
       }
 
       dom.checkoutBtn.disabled = true;
-      dom.statusText.textContent = "⏳ កំពុងរក្សាទុកចូល របាយការណ៍បញ្ជីលក់ & ផ្ញើទៅ Owner...";
+      setTemporaryStatus("⏳ កំពុងរក្សាទុកចូល របាយការណ៍បញ្ជីលក់ & ផ្ញើទៅ Owner...", 0);
 
       const { totalKhr, totalUsd } = getTotals();
       const payment = dom.paymentMethod.value;
@@ -968,12 +985,12 @@
         const result = await postToScript(payload);
         if (result.status === "success") {
           clearCart();
-          dom.statusText.textContent = `✅ ជោគជ័យ! Order #${result.orderId} បានកត់ចូល របាយការណ៍បញ្ជីលក់`;
+          setTemporaryStatus(`✅ ជោគជ័យ! Order #${result.orderId} បានកត់ចូល របាយការណ៍បញ្ជីលក់`);
         } else {
-          dom.statusText.textContent = `❌ កំហុស៖ ${result.message || "មិនអាចរក្សាទុកបាន"}`;
+          setTemporaryStatus(`❌ កំហុស៖ ${result.message || "មិនអាចរក្សាទុកបាន"}`, 5000);
         }
       } catch (err) {
-        dom.statusText.textContent = `❌ មានបញ្ហាការតភ្ជាប់៖ ${err.message}`;
+        setTemporaryStatus(`❌ មានបញ្ហាការតភ្ជាប់៖ ${err.message}`, 5000);
       } finally {
         dom.checkoutBtn.disabled = false;
       }
@@ -981,19 +998,19 @@
 
     async function sendDailySummary() {
       dom.summaryBtn.disabled = true;
-      dom.statusText.textContent = "⏳ កំពុងសរុបបញ្ជីប្រចាំថ្ងៃពី របាយការណ៍លក់...";
+      setTemporaryStatus("⏳ កំពុងសរុបបញ្ជីប្រចាំថ្ងៃពី របាយការណ៍លក់...", 0);
 
       try {
         const result = await postToScript({ action: "daily_summary" });
         if (result.status === "success") {
-          dom.statusText.textContent = "✅ បានផ្ញើរបាយការណ៍បិទបញ្ជីទៅ Owner រួចរាល់!";
+          setTemporaryStatus("✅ បានផ្ញើរបាយការណ៍បិទបញ្ជីទៅ Owner រួចរាល់!");
         } else if (result.status === "empty") {
-          dom.statusText.textContent = "ℹ️ ថ្ងៃនេះមិនទាន់មានទិន្នន័យលក់ក្នុង បញ្ជីរបាយការណ៍ទេ។";
+          setTemporaryStatus("ℹ️ ថ្ងៃនេះមិនទាន់មានទិន្នន័យលក់ក្នុង បញ្ជីរបាយការណ៍ទេ។");
         } else {
-          dom.statusText.textContent = `❌ កំហុស៖ ${result.message || "មិនអាចបិទបញ្ជីបាន"}`;
+          setTemporaryStatus(`❌ កំហុស៖ ${result.message || "មិនអាចបិទបញ្ជីបាន"}`, 5000);
         }
       } catch (err) {
-        dom.statusText.textContent = `❌ បរាជ័យ៖ ${err.message}`;
+        setTemporaryStatus(`❌ បរាជ័យ៖ ${err.message}`, 5000);
       } finally {
         dom.summaryBtn.disabled = false;
       }
@@ -1007,3 +1024,4 @@
   </script>
 </body>
 </html>
+```[cite: 4]
