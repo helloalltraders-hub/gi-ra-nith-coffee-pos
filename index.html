@@ -25,14 +25,11 @@
       --bg: #0b1120;
       --surface: #111827;
       --card: #172033;
-      --card-hover: #1e2a42;
       --border: rgba(148, 163, 184, 0.16);
       --accent: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.16);
-      --caramel: #d97706;
       --gold: #fbbf24;
       --green: #10b981;
-      --red: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
       --font-kh: "KhmerOSBattambangLocal", "Khmer OS Battambang", "KhmerWebFallback", "Noto Sans Khmer", sans-serif;
@@ -138,7 +135,7 @@
       cursor: pointer;
     }
     .btn-summary:active { transform: scale(0.97); }
-    .btn-summary:disabled { opacity: 0.5; }
+    .btn-summary:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .controls-wrap {
       padding: 12px 16px 4px;
@@ -227,7 +224,6 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       padding: 10px 16px 16px;
-      perspective: 900px;
     }
 
     .menu-item {
@@ -290,7 +286,6 @@
       z-index: 1;
       grid-column: 1;
       grid-row: 1;
-      background: transparent;
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -302,13 +297,11 @@
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
     }
     .menu-kh {
-      background: transparent;
       font-family: var(--font-kh);
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .menu-en {
-      background: transparent;
       color: #cbd5e1;
       font-size: 11px;
       font-weight: 600;
@@ -328,8 +321,6 @@
       border-radius: 10px;
       object-fit: contain;
       object-position: center;
-      background: transparent;
-      border: none;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
       pointer-events: none;
       justify-self: center;
@@ -341,7 +332,6 @@
       z-index: 1;
       grid-column: 1;
       grid-row: 2;
-      background: transparent;
       color: var(--gold);
       font-weight: 700;
       font-size: 13px;
@@ -368,7 +358,6 @@
       line-height: 1;
       font-weight: 700;
       font-family: var(--font-en);
-      flex-shrink: 0;
       justify-self: end;
       align-self: center;
       box-shadow: 0 3px 0 #1d4ed8, 0 5px 10px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
@@ -513,7 +502,6 @@
     }
     select.pay-select {
       flex: 1.45 1 0;
-      width: auto;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
@@ -536,7 +524,7 @@
       padding: 0 10px;
       box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
     }
-    .btn-checkout:disabled { opacity: 0.5; }
+    .btn-checkout:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .status {
       font-size: 12px;
@@ -556,7 +544,7 @@
         <div class="brand-sub brand-sub-en">Good friends, good coffee, good days.</div>
       </div>
     </div>
-    <button class="btn-summary" id="summaryBtn" type="button" onclick="sendDailySummary()">📊 បិទបញ្ជី</button>
+    <button class="btn-summary" id="summaryBtn" type="button">📊 បិទបញ្ជី</button>
   </header>
 
   <div class="controls-wrap">
@@ -565,7 +553,6 @@
       id="searchInput"
       type="search"
       placeholder="ស្វែងរកភេសជ្ជៈ (ខ្មែរ / English)..."
-      oninput="renderMenu()"
     />
 
     <div class="category-bar" id="categoryBar"></div>
@@ -595,26 +582,28 @@
         <option value="KB PRASAC KHQR">KB PRASAC KHQR</option>
         <option value="សាច់ប្រាក់ (Cash)">សាច់ប្រាក់ / Cash</option>
       </select>
-      <button class="btn-clear" type="button" onclick="clearCart()">លុប / Clear</button>
-      <button class="btn-checkout" id="checkoutBtn" type="button" onclick="checkout()">✅ គិតលុយ</button>
+      <button class="btn-clear" id="clearBtn" type="button">លុប / Clear</button>
+      <button class="btn-checkout" id="checkoutBtn" type="button">✅ គិតលុយ</button>
     </div>
     <div class="status" id="statusText">រួចរាល់សម្រាប់ការលក់ / Ready</div>
   </div>
 
   <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4wSoxPcd4traeMMdTT2lHOqPJhxM6PJVT9TUFTMDOxoCZy2JVqe_aws4ZZSB5FLgF/exec";
-    const IMAGE_BASE_URL = "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/";
-    const DEFAULT_IMAGE = IMAGE_BASE_URL + "iced-americano.png";
-    const EXCHANGE_RATE = 4100;
-    const SWEETS = ["0%", "10%", "25%", "40%", "50%", "75%", "100%"];
-    const CATEGORIES = [
-      { id: "all", label: "ទាំងអស់" },
-      { id: "hot", label: "ក្ដៅ" },
-      { id: "coffee", label: "កាហ្វេ" },
-      { id: "tea", label: "តែ & ទឹកដោះគោ" },
-      { id: "frappe", label: "ក្រឡុក" },
-      { id: "soda", label: "សូដា" }
-    ];
+    const APP_CONFIG = Object.freeze({
+      googleScriptUrl: "https://script.google.com/macros/s/AKfycbwpVA6VCIaPLGnmXCRWDYvai287UDWyzZGreEEckK7wflKHdPL2LbxUuhDdteHb88Uq/exec",
+      imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
+      defaultImage: "iced-americano.png",
+      exchangeRate: 4100,
+      sweets: ["0%", "10%", "25%", "40%", "50%", "75%", "100%"],
+      categories: [
+        { id: "all", label: "ទាំងអស់" },
+        { id: "hot", label: "ក្ដៅ" },
+        { id: "coffee", label: "កាហ្វេ" },
+        { id: "tea", label: "តែ & ទឹកដោះគោ" },
+        { id: "frappe", label: "ក្រឡុក" },
+        { id: "soda", label: "សូដា" }
+      ]
+    });
 
     const MENU = [
       { nameKh: "ហត អាមេរិកខេណូ", nameEn: "Hot Americano", priceKhr: 6000, cat: "coffee", isHot: true, image: "hot-americano.png" },
@@ -627,7 +616,7 @@
       { nameKh: "តែបៃតង ក្ដៅ", nameEn: "Hot Green Tea", priceKhr: 6000, cat: "tea", isHot: true, image: "hot-green-tea.png" },
       { nameKh: "សូកូឡា ក្ដៅ", nameEn: "Hot Chocolate", priceKhr: 6000, cat: "tea", isHot: true, image: "hot-chocolate.png" },
       { nameKh: "កាហ្វេ ទឹកដោះគោ", nameEn: "Milk Coffee", priceKhr: 6000, cat: "coffee", image: "milk-coffee.png" },
-      { nameKh: "អាយ អាមេរិកខេណូ", nameEn: "Iced Americano", priceKhr: 5000, cat: "coffee", image: DEFAULT_IMAGE },
+      { nameKh: "អាយ អាមេរិកខេណូ", nameEn: "Iced Americano", priceKhr: 5000, cat: "coffee", image: APP_CONFIG.defaultImage },
       { nameKh: "អាយ អេប្រេសសូ", nameEn: "Iced Espresso", priceKhr: 5000, cat: "coffee", image: "iced-espresso.png" },
       { nameKh: "អាយ ខាពូឈីណូ", nameEn: "Iced Cappuccino", priceKhr: 6000, cat: "coffee", image: "iced-cappuccino.png" },
       { nameKh: "អាយ ឡាតេ", nameEn: "Iced Latte", priceKhr: 6000, cat: "coffee", image: "iced-latte.png" },
@@ -656,72 +645,94 @@
       { nameKh: "ប្លូរបឺរី សូដា", nameEn: "Blueberry Soda", priceKhr: 5000, cat: "soda", image: "blueberry-soda.png" }
     ];
 
-    let selectedCategory = "all";
-    let selectedSweet = "100%";
-    let selectedCartIdx = null;
-    let cart = [];
+    const state = {
+      category: "all",
+      sweet: "100%",
+      selectedCartIdx: null,
+      cart: []
+    };
+
+    const dom = {
+      searchInput: document.getElementById("searchInput"),
+      categoryBar: document.getElementById("categoryBar"),
+      sweetnessBar: document.getElementById("sweetnessBar"),
+      menuGrid: document.getElementById("menuGrid"),
+      cartList: document.getElementById("cartList"),
+      cartCountBadge: document.getElementById("cartCountBadge"),
+      totalKhr: document.getElementById("totalKhr"),
+      totalUsd: document.getElementById("totalUsd"),
+      paymentMethod: document.getElementById("paymentMethod"),
+      clearBtn: document.getElementById("clearBtn"),
+      checkoutBtn: document.getElementById("checkoutBtn"),
+      summaryBtn: document.getElementById("summaryBtn"),
+      statusText: document.getElementById("statusText")
+    };
+
+    function escapeHtml_(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function formatDisplayName(item) {
       return `${item.nameKh} / ${item.nameEn}`;
     }
 
     function roundUpQuarterUsd(rawUsd) {
-      if (rawUsd <= 0) return 0;
+      if (!rawUsd || rawUsd <= 0) return 0;
       return Math.ceil((rawUsd - 1e-9) * 4) / 4;
     }
 
     function resolveImageUrl(image) {
-      if (!image) return "";
-      if (/^https?:\/\//i.test(image)) return image;
-      return IMAGE_BASE_URL + image.replace(/^\/+/, "");
+      const target = image || APP_CONFIG.defaultImage;
+      if (/^https?:\/\//i.test(target)) return target;
+      return APP_CONFIG.imageBaseUrl + target.replace(/^\/+/, "");
     }
 
-    function init() {
-      renderCategories();
-      renderSweetness();
-      renderMenu();
-      renderCart();
+    function bindEvents() {
+      dom.searchInput.addEventListener("input", renderMenu);
+      dom.clearBtn.addEventListener("click", clearCart);
+      dom.checkoutBtn.addEventListener("click", checkout);
+      dom.summaryBtn.addEventListener("click", sendDailySummary);
     }
 
     function renderCategories() {
-      const bar = document.getElementById("categoryBar");
-      bar.innerHTML = "";
-      CATEGORIES.forEach(cat => {
+      dom.categoryBar.innerHTML = "";
+      APP_CONFIG.categories.forEach(cat => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "cat-btn" + (cat.id === selectedCategory ? " active" : "");
+        btn.className = "cat-btn" + (cat.id === state.category ? " active" : "");
         btn.textContent = cat.label;
-        btn.onclick = () => {
-          selectedCategory = cat.id;
+        btn.addEventListener("click", () => {
+          state.category = cat.id;
           renderCategories();
           renderMenu();
-        };
-        bar.appendChild(btn);
+        });
+        dom.categoryBar.appendChild(btn);
       });
     }
 
     function renderSweetness() {
-      const sweetBar = document.getElementById("sweetnessBar");
-      sweetBar.innerHTML = "";
-      SWEETS.forEach(s => {
+      dom.sweetnessBar.innerHTML = "";
+      APP_CONFIG.sweets.forEach(sweet => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "sweet-btn" + (s === selectedSweet ? " active" : "");
-        btn.textContent = s;
-        btn.onclick = () => applySweetness(s);
-        sweetBar.appendChild(btn);
+        btn.className = "sweet-btn" + (sweet === state.sweet ? " active" : "");
+        btn.textContent = sweet;
+        btn.addEventListener("click", () => applySweetness(sweet));
+        dom.sweetnessBar.appendChild(btn);
       });
     }
 
     function renderMenu() {
-      const grid = document.getElementById("menuGrid");
-      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      grid.innerHTML = "";
-
+      const query = (dom.searchInput.value || "").trim().toLowerCase();
       const filtered = MENU.filter(item => {
         const matchCat =
-          selectedCategory === "all" ||
-          (selectedCategory === "hot" ? Boolean(item.isHot) : item.cat === selectedCategory);
+          state.category === "all" ||
+          (state.category === "hot" ? Boolean(item.isHot) : item.cat === state.category);
         const matchQuery =
           !query ||
           item.nameKh.toLowerCase().includes(query) ||
@@ -729,34 +740,46 @@
         return matchCat && matchQuery;
       });
 
+      dom.menuGrid.innerHTML = "";
       filtered.forEach(item => {
-        const isAmericano = item.nameEn === "Iced Americano";
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "menu-item" + (isAmericano ? " menu-item--americano" : "");
-        const imgSrc = resolveImageUrl(item.image);
-        const thumbHtml = imgSrc
-          ? `<img class="menu-thumb-col" src="${imgSrc}" alt="${item.nameEn}" loading="lazy" onerror="this.style.display='none'" />`
-          : "";
+        btn.className = "menu-item";
+
+        const imgSrc = escapeHtml_(resolveImageUrl(item.image));
+        const altText = escapeHtml_(item.nameEn);
+        const khText = escapeHtml_(item.nameKh);
+        const enText = escapeHtml_(item.nameEn);
 
         btn.innerHTML =
           `<span class="menu-name">` +
-            `<span class="menu-kh">${item.nameKh}</span>` +
-            `<span class="menu-en">${item.nameEn}</span>` +
+            `<span class="menu-kh">${khText}</span>` +
+            `<span class="menu-en">${enText}</span>` +
           `</span>` +
-          thumbHtml +
+          `<img class="menu-thumb-col" src="${imgSrc}" alt="${altText}" loading="lazy" />` +
           `<span class="menu-price">${item.priceKhr.toLocaleString()} ៛</span>` +
           `<span class="menu-add">+</span>`;
-        btn.onclick = () => addToCart(item);
-        grid.appendChild(btn);
+
+        const imgEl = btn.querySelector(".menu-thumb-col");
+        imgEl.addEventListener("error", () => {
+          if (imgEl.dataset.fallbackApplied) {
+            imgEl.style.display = "none";
+            return;
+          }
+          imgEl.dataset.fallbackApplied = "1";
+          imgEl.src = resolveImageUrl(APP_CONFIG.defaultImage);
+        });
+
+        btn.addEventListener("click", () => addToCart(item));
+        dom.menuGrid.appendChild(btn);
       });
     }
 
     function applySweetness(newSweet) {
-      selectedSweet = newSweet;
+      state.sweet = newSweet;
       renderSweetness();
-      if (selectedCartIdx !== null && cart[selectedCartIdx]) {
-        updateCartItemSweetness(selectedCartIdx, newSweet);
+      if (state.selectedCartIdx !== null && state.cart[state.selectedCartIdx]) {
+        updateCartItemSweetness(state.selectedCartIdx, newSweet);
       }
     }
 
@@ -764,7 +787,7 @@
       const merged = [];
       let nextIdx = null;
 
-      cart.forEach((item, idx) => {
+      state.cart.forEach((item, idx) => {
         const found = merged.find(
           m => m.name === item.name && m.priceKhr === item.priceKhr && m.sweet === item.sweet
         );
@@ -777,122 +800,161 @@
         }
       });
 
-      cart = merged;
-      selectedCartIdx = cart.length ? (nextIdx ?? 0) : null;
+      state.cart = merged;
+      state.selectedCartIdx = state.cart.length ? (nextIdx ?? 0) : null;
     }
 
     function addToCart(item) {
       const name = formatDisplayName(item);
-      const existingIdx = cart.findIndex(
-        c => c.name === name && c.priceKhr === item.priceKhr && c.sweet === selectedSweet
+      const existingIdx = state.cart.findIndex(
+        c => c.name === name && c.priceKhr === item.priceKhr && c.sweet === state.sweet
       );
+
       if (existingIdx !== -1) {
-        cart[existingIdx].qty += 1;
-        selectedCartIdx = existingIdx;
+        state.cart[existingIdx].qty += 1;
+        state.selectedCartIdx = existingIdx;
       } else {
-        cart.push({ name, priceKhr: item.priceKhr, sweet: selectedSweet, qty: 1 });
-        selectedCartIdx = cart.length - 1;
+        state.cart.push({
+          name,
+          priceKhr: item.priceKhr,
+          sweet: state.sweet,
+          qty: 1
+        });
+        state.selectedCartIdx = state.cart.length - 1;
       }
       renderCart();
     }
 
     function updateCartItemSweetness(idx, newSweet) {
-      if (!cart[idx]) return;
-      cart[idx].sweet = newSweet;
+      if (!state.cart[idx]) return;
+      state.cart[idx].sweet = newSweet;
       mergeCart(idx);
       renderCart();
     }
 
     function changeQty(idx, delta) {
-      if (!cart[idx]) return;
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) {
-        cart.splice(idx, 1);
-        selectedCartIdx = cart.length ? Math.min(idx, cart.length - 1) : null;
+      if (!state.cart[idx]) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+        state.selectedCartIdx = state.cart.length ? Math.min(idx, state.cart.length - 1) : null;
       }
       renderCart();
     }
 
     function clearCart() {
-      cart = [];
-      selectedCartIdx = null;
+      state.cart = [];
+      state.selectedCartIdx = null;
       renderCart();
     }
 
     function getTotals() {
-      const totalKhr = cart.reduce((sum, item) => sum + item.priceKhr * item.qty, 0);
-      const totalCups = cart.reduce((sum, item) => sum + item.qty, 0);
-      const totalUsd = roundUpQuarterUsd(totalKhr / EXCHANGE_RATE);
+      const totalKhr = state.cart.reduce((sum, item) => sum + item.priceKhr * item.qty, 0);
+      const totalCups = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalUsd = roundUpQuarterUsd(totalKhr / APP_CONFIG.exchangeRate);
       return { totalKhr, totalUsd, totalCups };
     }
 
     function renderCart() {
-      const list = document.getElementById("cartList");
-      list.innerHTML = "";
+      dom.cartList.innerHTML = "";
 
-      if (!cart.length) {
-        list.innerHTML = `<div class="cart-empty">មិនទាន់មានភេសជ្ជៈក្នុងកន្ត្រកទេ</div>`;
+      if (!state.cart.length) {
+        const empty = document.createElement("div");
+        empty.className = "cart-empty";
+        empty.textContent = "មិនទាន់មានភេសជ្ជៈក្នុងកន្ត្រកទេ";
+        dom.cartList.appendChild(empty);
       } else {
-        cart.forEach((item, idx) => {
-          const subKhr = item.priceKhr * item.qty;
+        state.cart.forEach((item, idx) => {
           const row = document.createElement("div");
-          row.className = "cart-row" + (idx === selectedCartIdx ? " selected" : "");
-          row.onclick = () => {
-            selectedCartIdx = idx;
+          row.className = "cart-row" + (idx === state.selectedCartIdx ? " selected" : "");
+          row.addEventListener("click", () => {
+            state.selectedCartIdx = idx;
             renderCart();
-          };
+          });
 
-          const sweetOptions = SWEETS.map(
-            s => `<option value="${s}" ${s === item.sweet ? "selected" : ""}>${s}</option>`
-          ).join("");
+          const title = document.createElement("span");
+          title.className = "cart-item-title";
+          title.textContent = `${item.name} `;
+          const qtyBold = document.createElement("b");
+          qtyBold.textContent = `x${item.qty}`;
+          title.appendChild(qtyBold);
 
-          row.innerHTML =
-            `<span class="cart-item-title">${item.name} <b>x${item.qty}</b></span>` +
-            `<span class="qty-controls" onclick="event.stopPropagation()">` +
-              `<select class="cart-sweet-select" onchange="updateCartItemSweetness(${idx}, this.value)">${sweetOptions}</select>` +
-              `<span class="qty-sub">${subKhr.toLocaleString()} ៛</span>` +
-              `<button class="qty-btn qty-minus" type="button" onclick="changeQty(${idx}, -1)">-</button>` +
-              `<button class="qty-btn qty-plus" type="button" onclick="changeQty(${idx}, 1)">+</button>` +
-            `</span>`;
-          list.appendChild(row);
+          const controls = document.createElement("span");
+          controls.className = "qty-controls";
+          controls.addEventListener("click", e => e.stopPropagation());
+
+          const sweetSelect = document.createElement("select");
+          sweetSelect.className = "cart-sweet-select";
+          APP_CONFIG.sweets.forEach(s => {
+            const opt = document.createElement("option");
+            opt.value = s;
+            opt.textContent = s;
+            opt.selected = s === item.sweet;
+            sweetSelect.appendChild(opt);
+          });
+          sweetSelect.addEventListener("change", () => updateCartItemSweetness(idx, sweetSelect.value));
+
+          const sub = document.createElement("span");
+          sub.className = "qty-sub";
+          sub.textContent = `${(item.priceKhr * item.qty).toLocaleString()} ៛`;
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "qty-btn qty-minus";
+          minusBtn.textContent = "-";
+          minusBtn.addEventListener("click", () => changeQty(idx, -1));
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "qty-btn qty-plus";
+          plusBtn.textContent = "+";
+          plusBtn.addEventListener("click", () => changeQty(idx, 1));
+
+          controls.append(sweetSelect, sub, minusBtn, plusBtn);
+          row.append(title, controls);
+          dom.cartList.appendChild(row);
         });
       }
 
       const { totalKhr, totalUsd, totalCups } = getTotals();
-      document.getElementById("cartCountBadge").textContent = `${totalCups} cups`;
-      document.getElementById("totalKhr").textContent = `សរុប: ${totalKhr.toLocaleString()} ៛`;
-      document.getElementById("totalUsd").textContent = `$${totalUsd.toFixed(2)}`;
+      dom.cartCountBadge.textContent = `${totalCups} cups`;
+      dom.totalKhr.textContent = `សរុប: ${totalKhr.toLocaleString()} ៛`;
+      dom.totalUsd.textContent = `$${totalUsd.toFixed(2)}`;
     }
 
     async function postToScript(payload) {
-      const res = await fetch(GOOGLE_SCRIPT_URL, {
+      const res = await fetch(APP_CONFIG.googleScriptUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
       return res.json();
     }
 
     async function checkout() {
-      if (!cart.length) return alert("សូមជ្រើសរើសភេសជ្ជៈជាមុនសិន!");
+      if (!state.cart.length) {
+        alert("សូមជ្រើសរើសភេសជ្ជៈជាមុនសិន!");
+        return;
+      }
 
-      const btn = document.getElementById("checkoutBtn");
-      const status = document.getElementById("statusText");
-      btn.disabled = true;
-      status.textContent = "⏳ កំពុងរក្សាទុកចូល របាយការណ៍បញ្ជីលក់ & ផ្ញើទៅ Owner...";
+      dom.checkoutBtn.disabled = true;
+      dom.statusText.textContent = "⏳ កំពុងរក្សាទុកចូល របាយការណ៍បញ្ជីលក់ & ផ្ញើទៅ Owner...";
 
       const { totalKhr, totalUsd } = getTotals();
-      const payment = document.getElementById("paymentMethod").value;
+      const payment = dom.paymentMethod.value;
 
       const payload = {
         action: "new_order",
-        items: cart.map(i => {
-          const lineKhr = i.priceKhr * i.qty;
-          const lineUsd = roundUpQuarterUsd(lineKhr / EXCHANGE_RATE);
+        items: state.cart.map(item => {
+          const lineKhr = item.priceKhr * item.qty;
+          const lineUsd = roundUpQuarterUsd(lineKhr / APP_CONFIG.exchangeRate);
           return {
-            name: i.name,
-            sweet: i.sweet,
-            qty: i.qty,
+            name: item.name,
+            sweet: item.sweet,
+            qty: item.qty,
             price: lineUsd,
             priceKhr: lineKhr
           };
@@ -906,40 +968,42 @@
         const result = await postToScript(payload);
         if (result.status === "success") {
           clearCart();
-          status.textContent = `✅ ជោគជ័យ! Order #${result.orderId} បានកត់ចូល របាយការណ៍បញ្ជីលក់`;
+          dom.statusText.textContent = `✅ ជោគជ័យ! Order #${result.orderId} បានកត់ចូល របាយការណ៍បញ្ជីលក់`;
         } else {
-          status.textContent = `❌ កំហុស៖ ${result.message}`;
+          dom.statusText.textContent = `❌ កំហុស៖ ${result.message || "មិនអាចរក្សាទុកបាន"}`;
         }
       } catch (err) {
-        status.textContent = `❌ មានបញ្ហាការតភ្ជាប់៖ ${err.message}`;
+        dom.statusText.textContent = `❌ មានបញ្ហាការតភ្ជាប់៖ ${err.message}`;
       } finally {
-        btn.disabled = false;
+        dom.checkoutBtn.disabled = false;
       }
     }
 
     async function sendDailySummary() {
-      const btn = document.getElementById("summaryBtn");
-      const status = document.getElementById("statusText");
-      btn.disabled = true;
-      status.textContent = "⏳ កំពុងសរុបបញ្ជីប្រចាំថ្ងៃពី របាយការណ៍លក់...";
+      dom.summaryBtn.disabled = true;
+      dom.statusText.textContent = "⏳ កំពុងសរុបបញ្ជីប្រចាំថ្ងៃពី របាយការណ៍លក់...";
 
       try {
         const result = await postToScript({ action: "daily_summary" });
         if (result.status === "success") {
-          status.textContent = "✅ បានផ្ញើរបាយការណ៍បិទបញ្ជីទៅ Owner រួចរាល់!";
+          dom.statusText.textContent = "✅ បានផ្ញើរបាយការណ៍បិទបញ្ជីទៅ Owner រួចរាល់!";
         } else if (result.status === "empty") {
-          status.textContent = "ℹ️ ថ្ងៃនេះមិនទាន់មានទិន្នន័យលក់ក្នុង បញ្ជីរបាយការណ៍ទេ។";
+          dom.statusText.textContent = "ℹ️ ថ្ងៃនេះមិនទាន់មានទិន្នន័យលក់ក្នុង បញ្ជីរបាយការណ៍ទេ។";
         } else {
-          status.textContent = `❌ កំហុស៖ ${result.message || "មិនអាចបិទបញ្ជីបាន"}`;
+          dom.statusText.textContent = `❌ កំហុស៖ ${result.message || "មិនអាចបិទបញ្ជីបាន"}`;
         }
       } catch (err) {
-        status.textContent = `❌ បរាជ័យ៖ ${err.message}`;
+        dom.statusText.textContent = `❌ បរាជ័យ៖ ${err.message}`;
       } finally {
-        btn.disabled = false;
+        dom.summaryBtn.disabled = false;
       }
     }
 
-    init();
+    bindEvents();
+    renderCategories();
+    renderSweetness();
+    renderMenu();
+    renderCart();
   </script>
 </body>
 </html>
