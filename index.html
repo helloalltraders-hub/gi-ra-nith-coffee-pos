@@ -590,7 +590,7 @@
 
   <script>
     const APP_CONFIG = Object.freeze({
-      googleScriptUrl: "https://script.google.com/macros/s/AKfycbwdP0aA-ySxvhnzMwEImIBPPJxp34ted0WF4x4Gb6z6V6H_FfHnOOtrSeMnqzKyqpIX/exec",
+      googleScriptUrl: "https://script.google.com/macros/s/AKfycbyvMZjAeAWJbHnjwhzjmEmU1B8AFFP9RAeqhJBzukHFfmgvB5oE7a1TXrT2hStnl5U/exec",
       imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
       defaultImage: "iced-americano.png",
       exchangeRate: 4100,
@@ -604,7 +604,8 @@
         { id: "tea", label: "តែ & ទឹកដោះគោ" },
         { id: "frappe", label: "ក្រឡុក" },
         { id: "cream", label: "គ្រីម" },
-        { id: "soda", label: "សូដា" }
+        { id: "soda", label: "សូដា" },
+        { id: "food", label: "អាហារ" }
       ]
     });
 
@@ -632,8 +633,17 @@
       { nameKh: "ម៉ាតឆា ស្ត្របឺរី", nameEn: "Matcha Strawberry", priceKhr: 7000, cat: "tea", image: "matcha-strawberry.png" },
       { nameKh: "ផាសិន ទឹកដោះគោ", nameEn: "Passion Milk", priceKhr: 4000, cat: "tea", image: "passion-milk.png" },
       { nameKh: "សារ៉ូ ទឹកដោះគោ", nameEn: "Pink Milk", priceKhr: 4000, cat: "tea", image: "pink-milk.png" },
+      { nameKh: "អូវ៉ាន់ទីន ទឹកដោះគោ", nameEn: "Milk Ovaltine", priceKhr: 4000, cat: "tea", image: "milk-ovaltine.png" },
       { nameKh: "តែទឹកឃ្មុំ ក្រូចឆ្មារ", nameEn: "Honey Lemon Tea", priceKhr: 5000, cat: "tea", image: "honey-lemon-tea.png" },
       { nameKh: "តែម្លិះ ទឹកឃ្មុំ", nameEn: "Jasmine Honey Tea", priceKhr: 5000, cat: "tea", image: "jasmine-honey-tea.png" },
+      { nameKh: "តែអ៊ូឡុង ទឹកដោះគោ", nameEn: "Oolong Milk Tea", priceKhr: 4000, cat: "tea", image: "oolong-milk-tea.png" },
+      { nameKh: "តែអ៊ូឡុង គុជ", nameEn: "Oolong Milk Boba Tea", priceKhr: 5000, cat: "tea", image: "oolong-milk-boba-tea.png" },
+      { nameKh: "ត្រាវ ទឹកដោះគោ", nameEn: "Taro Milk Tea", priceKhr: 4000, cat: "tea", image: "taro-milk-tea.png" },
+      { nameKh: "ត្រាវគុជ ទឹកដោះគោ", nameEn: "Taro Milk Boba Tea", priceKhr: 5000, cat: "tea", image: "taro-milk-boba-tea.png" },
+      { nameKh: "ដំឡូង ទឹកដោះគោ", nameEn: "Potato Milk Tea", priceKhr: 4000, cat: "tea", image: "potato-milk-tea.png" },
+      { nameKh: "ដំឡូងគុជ ទឹកដោះគោ", nameEn: "Potato Milk Boba Tea", priceKhr: 5000, cat: "tea", image: "potato-milk-boba-tea.png" },
+      { nameKh: "ត្រាវដំឡូង ទឹកដោះគោ", nameEn: "Taro-Potato Milk Tea", priceKhr: 4000, cat: "tea", image: "taro-potato-milk-tea.png" },
+      { nameKh: "ត្រាវដំឡូងគុជ ទឹកដោះគោ", nameEn: "Taro-Potato Milk Boba Tea", priceKhr: 5000, cat: "tea", image: "taro-potato-milk-boba-tea.png" },
       { nameKh: "តែបៃតង ទឹកដោះគោ", nameEn: "Green Tea Milk", priceKhr: 4000, cat: "tea", image: "green-tea-milk.png" },
       { nameKh: "តែបៃតង គុជ", nameEn: "Bubble Green Tea Milk", priceKhr: 5000, cat: "tea", image: "bubble-green-tea-milk.png" },
       { nameKh: "តែក្រហម ទឹកដោះគោ", nameEn: "Red Tea Milk", priceKhr: 4000, cat: "tea", image: "red-tea-milk.png" },
@@ -646,7 +656,8 @@
       { nameKh: "ដូង ក្រឡុក", nameEn: "Coconut Frappe", priceKhr: 6000, cat: "frappe", image: "coconut-frappe.png" },
       { nameKh: "ផាសិន គ្រីម", nameEn: "Passion Cream", priceKhr: 6000, cat: "cream", image: "passion-cream.png" },
       { nameKh: "តែបៃតង គ្រីម ឈីស", nameEn: "Green Tea Cheese Cream", priceKhr: 6000, cat: "cream", image: "green-tea-cheese-cream.png" },
-      { nameKh: "កាហ្វេដូង គ្រីម", nameEn: "Coconut Cream Coffee", priceKhr: 6000, cat: "cream", image: "coconut-cream-coffee.png" },
+      { nameKh: "កាហ្វេដូង គ្រីម", nameEn: "Coconut Cream Coffee", priceKhr: 8000, cat: "cream", image: "coconut-cream-coffee.png" },
+      { nameKh: "កាហ្វេដូង ហ្វីនគ្រីម", nameEn: "Coconut Cream Phin Coffee", priceKhr: 6000, cat: "cream", image: "coconut-cream-phin-coffee.png" },
       { nameKh: "កាហ្វេ គ្រីម ប្រៃ", nameEn: "Salted Cream Coffee", priceKhr: 6000, cat: "cream", image: "salted-cream-coffee.png" },
       { nameKh: "ម៉ាតឆា គ្រីម", nameEn: "Matcha Cream Latte", priceKhr: 6000, cat: "cream", image: "matcha-cream-latte.png" },
       { nameKh: "ស្ត្របឺរី គ្រីម", nameEn: "Strawberry Cream", priceKhr: 6000, cat: "cream", image: "strawberry-cream.png" },
@@ -656,7 +667,8 @@
       { nameKh: "ស្ត្របឺរី សូដា", nameEn: "Strawberry Soda", priceKhr: 5000, cat: "soda", image: "strawberry-soda.png" },
       { nameKh: "ផាសិន សូដា", nameEn: "Passion Soda", priceKhr: 5000, cat: "soda", image: "passion-soda.png" },
       { nameKh: "ប្លូរ ហាវៃ សូដា", nameEn: "Blue Hawaii Soda", priceKhr: 5000, cat: "soda", image: "blue-hawaii-soda.png" },
-      { nameKh: "ប្លូរបឺរី សូដា", nameEn: "Blueberry Soda", priceKhr: 5000, cat: "soda", image: "blueberry-soda.png" }
+      { nameKh: "ប្លូរបឺរី សូដា", nameEn: "Blueberry Soda", priceKhr: 5000, cat: "soda", image: "blueberry-soda.png" },
+      { nameKh: "មីកំប៉ុង", nameEn: "Noodles", priceKhr: 2500, cat: "food", image: "noodles.png" }
     ];
 
     const state = {
