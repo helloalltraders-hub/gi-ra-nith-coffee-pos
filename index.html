@@ -590,7 +590,7 @@
 
   <script>
     const APP_CONFIG = Object.freeze({
-      googleScriptUrl: "https://script.google.com/macros/s/AKfycbyVOKXatIB29F4W8kKzauCeApBHUnhHSBrcJW-TZO9Noj89Fvi1FuMBt4u8E6HCteEU/exec",
+      googleScriptUrl: "https://script.google.com/macros/s/AKfycbyqdJTgGhFuf6-h49hJ5_r7Upox5os22Af_D-UdaSBz5r7r-ejXq26csy4N2-pdb1QF/exec",
       imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
       defaultImage: "iced-americano.png",
       exchangeRate: 4100,
@@ -603,6 +603,7 @@
         { id: "coffee", label: "កាហ្វេ" },
         { id: "tea", label: "តែ & ទឹកដោះគោ" },
         { id: "frappe", label: "ក្រឡុក" },
+        { id: "cream", label: "គ្រីម" },
         { id: "soda", label: "សូដា" }
       ]
     });
@@ -643,14 +644,14 @@
       { nameKh: "ផាសិន ក្រឡុក", nameEn: "Passion Frappe", priceKhr: 6000, cat: "frappe", image: "passion-frappe.png" },
       { nameKh: "ប័រ ក្រឡុក", nameEn: "Avocado Frappe", priceKhr: 6000, cat: "frappe", image: "avocado-frappe.png" },
       { nameKh: "ដូង ក្រឡុក", nameEn: "Coconut Frappe", priceKhr: 6000, cat: "frappe", image: "coconut-frappe.png" },
-      { nameKh: "ផាសិន គ្រីម", nameEn: "Passion Cream", priceKhr: 6000, cat: "frappe", image: "passion-cream.png" },
-      { nameKh: "តែបៃតង គ្រីម ឈីស", nameEn: "Green Tea Cheese Cream", priceKhr: 6000, cat: "frappe", image: "green-tea-cheese-cream.png" },
-      { nameKh: "កាហ្វេ គ្រីម ប្រៃ", nameEn: "Salted Cream Coffee", priceKhr: 6000, cat: "frappe", image: "salted-cream-coffee.png" },
-      { nameKh: "ម៉ាតឆា គ្រីម", nameEn: "Matcha Cream Latte", priceKhr: 6000, cat: "frappe", image: "matcha-cream-latte.png" },
-      { nameKh: "ស្ត្របឺរី គ្រីម", nameEn: "Strawberry Cream", priceKhr: 6000, cat: "frappe", image: "strawberry-cream.png" },
-      { nameKh: "សូកូឡា គ្រីម អូរីអូ", nameEn: "Chocolate Oreo Cream", priceKhr: 6000, cat: "frappe", image: "chocolate-oreo-cream.png" },
-      { nameKh: "តែអ៊ូឡុង គ្រីម ប្រៃ", nameEn: "Oolong Salted Cream Tea", priceKhr: 6000, cat: "frappe", image: "oolong-salted-cream-tea.png" },
-      { nameKh: "ប្លូរបឺរី គ្រីម", nameEn: "Blueberry Cream", priceKhr: 6000, cat: "frappe", image: "blueberry-cream.png" },
+      { nameKh: "ផាសិន គ្រីម", nameEn: "Passion Cream", priceKhr: 6000, cat: "cream", image: "passion-cream.png" },
+      { nameKh: "តែបៃតង គ្រីម ឈីស", nameEn: "Green Tea Cheese Cream", priceKhr: 6000, cat: "cream", image: "green-tea-cheese-cream.png" },
+      { nameKh: "កាហ្វេ គ្រីម ប្រៃ", nameEn: "Salted Cream Coffee", priceKhr: 6000, cat: "cream", image: "salted-cream-coffee.png" },
+      { nameKh: "ម៉ាតឆា គ្រីម", nameEn: "Matcha Cream Latte", priceKhr: 6000, cat: "cream", image: "matcha-cream-latte.png" },
+      { nameKh: "ស្ត្របឺរី គ្រីម", nameEn: "Strawberry Cream", priceKhr: 6000, cat: "cream", image: "strawberry-cream.png" },
+      { nameKh: "សូកូឡា គ្រីម អូរីអូ", nameEn: "Chocolate Oreo Cream", priceKhr: 6000, cat: "cream", image: "chocolate-oreo-cream.png" },
+      { nameKh: "តែអ៊ូឡុង គ្រីម ប្រៃ", nameEn: "Oolong Salted Cream Tea", priceKhr: 6000, cat: "cream", image: "oolong-salted-cream-tea.png" },
+      { nameKh: "ប្លូរបឺរី គ្រីម", nameEn: "Blueberry Cream", priceKhr: 6000, cat: "cream", image: "blueberry-cream.png" },
       { nameKh: "ស្រ្តបឺរី សូដា", nameEn: "Strawberry Soda", priceKhr: 5000, cat: "soda", image: "strawberry-soda.png" },
       { nameKh: "ផាសិន សូដា", nameEn: "Passion Soda", priceKhr: 5000, cat: "soda", image: "passion-soda.png" },
       { nameKh: "ប្លូរ ហាវៃ សូដា", nameEn: "Blue Hawaii Soda", priceKhr: 5000, cat: "soda", image: "blue-hawaii-soda.png" },
