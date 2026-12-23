@@ -1,0 +1,466 @@
+const APP_CONFIG = Object.freeze({
+  googleScriptUrl: "https://script.google.com/macros/s/AKfycbxzO50DBENcwlROcUasaFCyZBfrByAgWdnl_sdBK1LsMbIFAL4yd5-SNZ5auOyUDhho/exec",
+  imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
+  defaultImage: "iced-americano.png",
+  exchangeRate: 4100,
+  readyStatusText: "រួចរាល់សម្រាប់ការលក់ / Ready",
+  statusResetMs: 4000,
+  sweets: ["0%", "10%", "25%", "40%", "50%", "75%", "100%"],
+  categories: [
+    { id: "all", label: "ទាំងអស់" },
+    { id: "hot", label: "ក្ដៅ" },
+    { id: "coffee", label: "កាហ្វេ" },
+    { id: "tea", label: "តែ & ទឹកដោះគោ" },
+    { id: "frappe", label: "ក្រឡុក" },
+    { id: "cream", label: "គ្រីម" },
+    { id: "soda", label: "សូដា" },
+    { id: "soft-drink", label: "ភេសជ្ជៈកំប៉ុង" },
+    { id: "food", label: "អាហារ" }
+  ]
+});
+
+const MENU = [
+  { nameKh: "ហត អាមេរិកខេណូ", nameEn: "Hot Americano", priceKhr: 6000, cat: "coffee", isHot: true, image: "hot-americano.png" },
+  { nameKh: "ហត អេប្រេសសូ", nameEn: "Hot Espresso", priceKhr: 6000, cat: "coffee", isHot: true, image: "hot-espresso.png" },
+  { nameKh: "ហត ខាពូឈីណូ", nameEn: "Hot Cappuccino", priceKhr: 6000, cat: "coffee", isHot: true, image: "hot-cappuccino.png" },
+  { nameKh: "ហត ឡាតេ", nameEn: "Hot Latte", priceKhr: 6000, cat: "coffee", isHot: true, image: "hot-latte.png" },
+  { nameKh: "ហត ម៉ូកា", nameEn: "Hot Mocha", priceKhr: 6000, cat: "coffee", isHot: true, image: "hot-mocha.png" },
+  { nameKh: "ហត ម៉ាឈីអាតូ", nameEn: "Hot Macchiato", priceKhr: 6000, cat: "coffee", isHot: true, image: "hot-macchiato.png" },
+  { nameKh: "ហត ម៉ាតឆា ឡាតេ", nameEn: "Hot Matcha Latte", priceKhr: 6000, cat: "tea", isHot: true, image: "hot-matcha-latte.png" },
+  { nameKh: "តែបៃតង ក្ដៅ", nameEn: "Hot Green Tea", priceKhr: 6000, cat: "tea", isHot: true, image: "hot-green-tea.png" },
+  { nameKh: "សូកូឡា ក្ដៅ", nameEn: "Hot Chocolate", priceKhr: 6000, cat: "tea", isHot: true, image: "hot-chocolate.png" },
+  { nameKh: "កាហ្វេ ទឹកដោះគោ", nameEn: "Milk Coffee", priceKhr: 6000, cat: "coffee", image: "milk-coffee.png" },
+  { nameKh: "កាហ្វេដូង ទឹកដោះគោ", nameEn: "Coconut Milk Coffee", priceKhr: 7000, cat: "coffee", image: "coconut-milk-coffee.png" },
+  { nameKh: "កាហ្វេ ហ្វីន", nameEn: "Phin Coffee", priceKhr: 3000, cat: "coffee", image: "phin-coffee.png" },
+  { nameKh: "កាហ្វេដូង ហ្វីន", nameEn: "Coconut Phin Coffee", priceKhr: 5000, cat: "coffee", image: "coconut-phin-coffee.png" },
+  { nameKh: "អាយ អាមេរិកខេណូ", nameEn: "Iced Americano", priceKhr: 5000, cat: "coffee", image: APP_CONFIG.defaultImage },
+  { nameKh: "អាយ អេប្រេសសូ", nameEn: "Iced Espresso", priceKhr: 5000, cat: "coffee", image: "iced-espresso.png" },
+  { nameKh: "អាយ ខាពូឈីណូ", nameEn: "Iced Cappuccino", priceKhr: 6000, cat: "coffee", image: "iced-cappuccino.png" },
+  { nameKh: "អាយ ឡាតេ", nameEn: "Iced Latte", priceKhr: 6000, cat: "coffee", image: "iced-latte.png" },
+  { nameKh: "សូកូឡា ឡាតេ", nameEn: "Chocolate Latte", priceKhr: 6000, cat: "coffee", image: "chocolate-latte.png" },
+  { nameKh: "កាម៉ាប់ ម៉ាប់", nameEn: "Cocoa Sticky", priceKhr: 6000, cat: "coffee", image: "cocoa-sticky.png" },
+  { nameKh: "អាយ ម៉ូកា", nameEn: "Iced Mocha", priceKhr: 6000, cat: "coffee", image: "iced-mocha.png" },
+  { nameKh: "អាយ ម៉ាឈីអាតូ", nameEn: "Iced Macchiato", priceKhr: 6000, cat: "coffee", image: "iced-macchiato.png" },
+  { nameKh: "ម៉ាតឆា ឡាតេ", nameEn: "Matcha Latte", priceKhr: 5000, cat: "tea", image: "matcha-latte.png" },
+  { nameKh: "ម៉ាតឆា ស្ត្របឺរី", nameEn: "Matcha Strawberry", priceKhr: 7000, cat: "tea", image: "matcha-strawberry.png" },
+  { nameKh: "ផាសិន ទឹកដោះគោ", nameEn: "Passion Milk", priceKhr: 4000, cat: "tea", image: "passion-milk.png" },
+  { nameKh: "សារ៉ូ ទឹកដោះគោ", nameEn: "Pink Milk", priceKhr: 4000, cat: "tea", image: "pink-milk.png" },
+  { nameKh: "អូវ៉ាន់ទីន ទឹកដោះគោ", nameEn: "Ovaltine Milk", priceKhr: 4000, cat: "tea", image: "ovaltine-milk.png" },
+  { nameKh: "តែទឹកឃ្មុំ ក្រូចឆ្មារ", nameEn: "Honey Lemon Tea", priceKhr: 5000, cat: "tea", image: "honey-lemon-tea.png" },
+  { nameKh: "តែម្លិះ ទឹកឃ្មុំ", nameEn: "Jasmine Honey Tea", priceKhr: 5000, cat: "tea", image: "jasmine-honey-tea.png" },
+  { nameKh: "តែអ៊ូឡុង ទឹកដោះគោ", nameEn: "Oolong Milk Tea", priceKhr: 4000, cat: "tea", image: "oolong-milk-tea.png" },
+  { nameKh: "តែអ៊ូឡុង គុជ", nameEn: "Oolong Milk Boba Tea", priceKhr: 5000, cat: "tea", image: "oolong-milk-boba-tea.png" },
+  { nameKh: "ត្រាវ ទឹកដោះគោ", nameEn: "Taro Milk Tea", priceKhr: 4000, cat: "tea", image: "taro-milk-tea.png" },
+  { nameKh: "ត្រាវគុជ ទឹកដោះគោ", nameEn: "Taro Milk Boba Tea", priceKhr: 5000, cat: "tea", image: "taro-milk-boba-tea.png" },
+  { nameKh: "ដំឡូង ទឹកដោះគោ", nameEn: "Potato Milk Tea", priceKhr: 4000, cat: "tea", image: "potato-milk-tea.png" },
+  { nameKh: "ដំឡូងគុជ ទឹកដោះគោ", nameEn: "Potato Milk Boba Tea", priceKhr: 5000, cat: "tea", image: "potato-milk-boba-tea.png" },
+  { nameKh: "ត្រាវដំឡូង ទឹកដោះគោ", nameEn: "Taro-Potato Milk Tea", priceKhr: 4000, cat: "tea", image: "taro-potato-milk-tea.png" },
+  { nameKh: "ត្រាវដំឡូងគុជ ទឹកដោះគោ", nameEn: "Taro-Potato Milk Boba Tea", priceKhr: 5000, cat: "tea", image: "taro-potato-milk-boba-tea.png" },
+  { nameKh: "តែបៃតង ទឹកដោះគោ", nameEn: "Green Tea Milk", priceKhr: 4000, cat: "tea", image: "green-tea-milk.png" },
+  { nameKh: "តែបៃតង គុជ", nameEn: "Bubble Green Tea Milk", priceKhr: 5000, cat: "tea", image: "bubble-green-tea-milk.png" },
+  { nameKh: "តែក្រហម ទឹកដោះគោ", nameEn: "Red Tea Milk", priceKhr: 4000, cat: "tea", image: "red-tea-milk.png" },
+  { nameKh: "មៀល ធី", nameEn: "Milk Tea", priceKhr: 5000, cat: "tea", image: "milk-tea.png" },
+  { nameKh: "តែ ក្រូចឆ្មារ", nameEn: "Lemon Tea", priceKhr: 3000, cat: "tea", image: "lemon-tea.png" },
+  { nameKh: "ស្ត្របឺរី ក្រឡុក", nameEn: "Strawberry Frappe", priceKhr: 6000, cat: "frappe", image: "strawberry-frappe.png" },
+  { nameKh: "អូវ៉ាន់ទីន ក្រឡុក", nameEn: "Ovaltine Frappe", priceKhr: 6000, cat: "frappe", image: "ovaltine-frappe.png" },
+  { nameKh: "ផាសិន ក្រឡុក", nameEn: "Passion Frappe", priceKhr: 6000, cat: "frappe", image: "passion-frappe.png" },
+  { nameKh: "ប័រ ក្រឡុក", nameEn: "Avocado Frappe", priceKhr: 6000, cat: "frappe", image: "avocado-frappe.png" },
+  { nameKh: "ដូង ក្រឡុក", nameEn: "Coconut Frappe", priceKhr: 6000, cat: "frappe", image: "coconut-frappe.png" },
+  { nameKh: "ផាសិន គ្រីម", nameEn: "Passion Cream", priceKhr: 6000, cat: "cream", image: "passion-cream.png" },
+  { nameKh: "តែបៃតង គ្រីម ឈីស", nameEn: "Green Tea Cheese Cream", priceKhr: 6000, cat: "cream", image: "green-tea-cheese-cream.png" },
+  { nameKh: "កាហ្វេដូង គ្រីម", nameEn: "Coconut Cream Coffee", priceKhr: 8000, cat: "cream", image: "coconut-cream-coffee.png" },
+  { nameKh: "កាហ្វេដូង ហ្វីនគ្រីម", nameEn: "Coconut Cream Phin Coffee", priceKhr: 6000, cat: "cream", image: "coconut-cream-phin-coffee.png" },
+  { nameKh: "កាហ្វេ គ្រីម ប្រៃ", nameEn: "Salted Cream Coffee", priceKhr: 6000, cat: "cream", image: "salted-cream-coffee.png" },
+  { nameKh: "ម៉ាតឆា គ្រីម", nameEn: "Matcha Cream Latte", priceKhr: 6000, cat: "cream", image: "matcha-cream-latte.png" },
+  { nameKh: "ស្ត្របឺរី គ្រីម", nameEn: "Strawberry Cream", priceKhr: 6000, cat: "cream", image: "strawberry-cream.png" },
+  { nameKh: "សូកូឡា គ្រីម អូរីអូ", nameEn: "Chocolate Oreo Cream", priceKhr: 6000, cat: "cream", image: "chocolate-oreo-cream.png" },
+  { nameKh: "តែអ៊ូឡុង គ្រីម ប្រៃ", nameEn: "Oolong Salted Cream Tea", priceKhr: 6000, cat: "cream", image: "oolong-salted-cream-tea.png" },
+  { nameKh: "ប្លូរបឺរី គ្រីម", nameEn: "Blueberry Cream", priceKhr: 6000, cat: "cream", image: "blueberry-cream.png" },
+  { nameKh: "ស្ត្របឺរី សូដា", nameEn: "Strawberry Soda", priceKhr: 5000, cat: "soda", image: "strawberry-soda.png" },
+  { nameKh: "ផាសិន សូដា", nameEn: "Passion Soda", priceKhr: 5000, cat: "soda", image: "passion-soda.png" },
+  { nameKh: "ប្លូរ ហាវៃ សូដា", nameEn: "Blue Hawaii Soda", priceKhr: 5000, cat: "soda", image: "blue-hawaii-soda.png" },
+  { nameKh: "ប្លូរបឺរី សូដា", nameEn: "Blueberry Soda", priceKhr: 5000, cat: "soda", image: "blueberry-soda.png" },
+  { nameKh: "កូកា កូឡា", nameEn: "Coca Cola", priceKhr: 3000, cat: "soft-drink", image: "coca-cola.png" },
+  { nameKh: "ស្ទីង", nameEn: "Sting", priceKhr: 3000, cat: "soft-drink", image: "sting.png" },
+  { nameKh: "បាកាស", nameEn: "Bacchus", priceKhr: 3000, cat: "soft-drink", image: "bacchus.png" },
+  { nameKh: "គីង កុង", nameEn: "King Kong", priceKhr: 3000, cat: "soft-drink", image: "king-kong.png" },
+  { nameKh: "អិចប្រេស", nameEn: "Express", priceKhr: 3000, cat: "soft-drink", image: "express.png" },
+  { nameKh: "ប៉ូការី ស្វេត", nameEn: "Pocari Sweat", priceKhr: 3500, cat: "soft-drink", image: "pocari-sweat.png" },
+  { nameKh: "មីកំប៉ុង", nameEn: "Noodles", priceKhr: 2500, cat: "food", image: "noodles.png" },
+  { nameKh: "នំ", nameEn: "Donuts", priceKhr: 500, cat: "food", image: "donuts.png" }
+];
+
+const state = {
+  category: "all",
+  sweet: "100%",
+  selectedCartIdx: null,
+  cart: [],
+  statusResetTimer: null
+};
+
+const dom = {
+  searchInput: document.getElementById("searchInput"),
+  categoryBar: document.getElementById("categoryBar"),
+  sweetnessBar: document.getElementById("sweetnessBar"),
+  menuGrid: document.getElementById("menuGrid"),
+  cartList: document.getElementById("cartList"),
+  cartCountBadge: document.getElementById("cartCountBadge"),
+  totalKhr: document.getElementById("totalKhr"),
+  totalUsd: document.getElementById("totalUsd"),
+  paymentMethod: document.getElementById("paymentMethod"),
+  clearBtn: document.getElementById("clearBtn"),
+  checkoutBtn: document.getElementById("checkoutBtn"),
+  summaryBtn: document.getElementById("summaryBtn"),
+  statusText: document.getElementById("statusText")
+};
+
+function escapeHtml_(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatDisplayName(item) {
+  return `${item.nameKh} / ${item.nameEn}`;
+}
+
+function roundUpQuarterUsd(rawUsd) {
+  if (!rawUsd || rawUsd <= 0) return 0;
+  return Math.ceil((rawUsd - 1e-9) * 4) / 4;
+}
+
+function resolveImageUrl(image) {
+  const target = image || APP_CONFIG.defaultImage;
+  if (/^https?:\/\//i.test(target)) return target;
+  return APP_CONFIG.imageBaseUrl + target.replace(/^\/+/, "");
+}
+
+function setTemporaryStatus(message, resetAfterMs = APP_CONFIG.statusResetMs) {
+  dom.statusText.textContent = message;
+  if (state.statusResetTimer !== null) {
+    clearTimeout(state.statusResetTimer);
+    state.statusResetTimer = null;
+  }
+  if (resetAfterMs > 0) {
+    state.statusResetTimer = setTimeout(() => {
+      dom.statusText.textContent = APP_CONFIG.readyStatusText;
+      state.statusResetTimer = null;
+    }, resetAfterMs);
+  }
+}
+
+function bindEvents() {
+  dom.searchInput.addEventListener("input", renderMenu);
+  dom.clearBtn.addEventListener("click", clearCart);
+  dom.checkoutBtn.addEventListener("click", checkout);
+  dom.summaryBtn.addEventListener("click", sendDailySummary);
+}
+
+function renderCategories() {
+  dom.categoryBar.innerHTML = "";
+  APP_CONFIG.categories.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cat-btn" + (cat.id === state.category ? " active" : "");
+    btn.textContent = cat.label;
+    btn.addEventListener("click", () => {
+      state.category = cat.id;
+      renderCategories();
+      renderMenu();
+    });
+    dom.categoryBar.appendChild(btn);
+  });
+}
+
+function renderSweetness() {
+  dom.sweetnessBar.innerHTML = "";
+  APP_CONFIG.sweets.forEach(sweet => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sweet-btn" + (sweet === state.sweet ? " active" : "");
+    btn.textContent = sweet;
+    btn.addEventListener("click", () => applySweetness(sweet));
+    dom.sweetnessBar.appendChild(btn);
+  });
+}
+
+function renderMenu() {
+  const query = (dom.searchInput.value || "").trim().toLowerCase();
+  const filtered = MENU.filter(item => {
+    const matchCat =
+      state.category === "all" ||
+      (state.category === "hot" ? Boolean(item.isHot) : item.cat === state.category);
+    const matchQuery =
+      !query ||
+      item.nameKh.toLowerCase().includes(query) ||
+      item.nameEn.toLowerCase().includes(query);
+    return matchCat && matchQuery;
+  });
+
+  dom.menuGrid.innerHTML = "";
+  filtered.forEach(item => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "menu-item";
+
+    const imgSrc = escapeHtml_(resolveImageUrl(item.image));
+    const altText = escapeHtml_(item.nameEn);
+    const khText = escapeHtml_(item.nameKh);
+    const enText = escapeHtml_(item.nameEn);
+
+    btn.innerHTML =
+      `<span class="menu-name">` +
+        `<span class="menu-kh">${khText}</span>` +
+        `<span class="menu-en">${enText}</span>` +
+      `</span>` +
+      `<img class="menu-thumb-col" src="${imgSrc}" alt="${altText}" loading="lazy" />` +
+      `<span class="menu-price">${item.priceKhr.toLocaleString()} ៛</span>` +
+      `<span class="menu-add">+</span>`;
+
+    const imgEl = btn.querySelector(".menu-thumb-col");
+    imgEl.addEventListener("error", () => {
+      if (imgEl.dataset.fallbackApplied) {
+        imgEl.style.display = "none";
+        return;
+      }
+      imgEl.dataset.fallbackApplied = "1";
+      imgEl.src = resolveImageUrl(APP_CONFIG.defaultImage);
+    });
+
+    btn.addEventListener("click", () => addToCart(item));
+    dom.menuGrid.appendChild(btn);
+  });
+}
+
+function applySweetness(newSweet) {
+  state.sweet = newSweet;
+  renderSweetness();
+  if (state.selectedCartIdx !== null && state.cart[state.selectedCartIdx]) {
+    updateCartItemSweetness(state.selectedCartIdx, newSweet);
+  }
+}
+
+function mergeCart(preferredIdx = 0) {
+  const merged = [];
+  let nextIdx = null;
+
+  state.cart.forEach((item, idx) => {
+    const found = merged.find(
+      m => m.name === item.name && m.priceKhr === item.priceKhr && m.sweet === item.sweet
+    );
+    if (found) {
+      found.qty += item.qty;
+      if (idx === preferredIdx) nextIdx = merged.indexOf(found);
+    } else {
+      merged.push({ ...item });
+      if (idx === preferredIdx) nextIdx = merged.length - 1;
+    }
+  });
+
+  state.cart = merged;
+  state.selectedCartIdx = state.cart.length ? (nextIdx ?? 0) : null;
+}
+
+function addToCart(item) {
+  const name = formatDisplayName(item);
+  const existingIdx = state.cart.findIndex(
+    c => c.name === name && c.priceKhr === item.priceKhr && c.sweet === state.sweet
+  );
+
+  if (existingIdx !== -1) {
+    state.cart[existingIdx].qty += 1;
+    state.selectedCartIdx = existingIdx;
+  } else {
+    state.cart.push({
+      name,
+      priceKhr: item.priceKhr,
+      sweet: state.sweet,
+      qty: 1
+    });
+    state.selectedCartIdx = state.cart.length - 1;
+  }
+  renderCart();
+}
+
+function updateCartItemSweetness(idx, newSweet) {
+  if (!state.cart[idx]) return;
+  state.cart[idx].sweet = newSweet;
+  mergeCart(idx);
+  renderCart();
+}
+
+function changeQty(idx, delta) {
+  if (!state.cart[idx]) return;
+  state.cart[idx].qty += delta;
+  if (state.cart[idx].qty <= 0) {
+    state.cart.splice(idx, 1);
+    state.selectedCartIdx = state.cart.length ? Math.min(idx, state.cart.length - 1) : null;
+  }
+  renderCart();
+}
+
+function clearCart() {
+  state.cart = [];
+  state.selectedCartIdx = null;
+  renderCart();
+}
+
+function getTotals() {
+  const totalKhr = state.cart.reduce((sum, item) => sum + item.priceKhr * item.qty, 0);
+  const totalCups = state.cart.reduce((sum, item) => sum + item.qty, 0);
+  const totalUsd = roundUpQuarterUsd(totalKhr / APP_CONFIG.exchangeRate);
+  return { totalKhr, totalUsd, totalCups };
+}
+
+function renderCart() {
+  dom.cartList.innerHTML = "";
+
+  if (!state.cart.length) {
+    const empty = document.createElement("div");
+    empty.className = "cart-empty";
+    empty.textContent = "មិនទាន់មានភេសជ្ជៈក្នុងកន្ត្រកទេ";
+    dom.cartList.appendChild(empty);
+  } else {
+    state.cart.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "cart-row" + (idx === state.selectedCartIdx ? " selected" : "");
+      row.addEventListener("click", () => {
+        state.selectedCartIdx = idx;
+        renderCart();
+      });
+
+      const title = document.createElement("span");
+      title.className = "cart-item-title";
+      title.textContent = `${item.name} `;
+      const qtyBold = document.createElement("b");
+      qtyBold.textContent = `x${item.qty}`;
+      title.appendChild(qtyBold);
+
+      const controls = document.createElement("span");
+      controls.className = "qty-controls";
+      controls.addEventListener("click", e => e.stopPropagation());
+
+      const sweetSelect = document.createElement("select");
+      sweetSelect.className = "cart-sweet-select";
+      APP_CONFIG.sweets.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s;
+        opt.textContent = s;
+        opt.selected = s === item.sweet;
+        sweetSelect.appendChild(opt);
+      });
+      sweetSelect.addEventListener("change", () => updateCartItemSweetness(idx, sweetSelect.value));
+
+      const sub = document.createElement("span");
+      sub.className = "qty-sub";
+      sub.textContent = `${(item.priceKhr * item.qty).toLocaleString()} ៛`;
+
+      const minusBtn = document.createElement("button");
+      minusBtn.type = "button";
+      minusBtn.className = "qty-btn qty-minus";
+      minusBtn.textContent = "-";
+      minusBtn.addEventListener("click", () => changeQty(idx, -1));
+
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "qty-btn qty-plus";
+      plusBtn.textContent = "+";
+      plusBtn.addEventListener("click", () => changeQty(idx, 1));
+
+      controls.append(sweetSelect, sub, minusBtn, plusBtn);
+      row.append(title, controls);
+      dom.cartList.appendChild(row);
+    });
+  }
+
+  const { totalKhr, totalUsd, totalCups } = getTotals();
+  dom.cartCountBadge.textContent = `${totalCups} cups`;
+  dom.totalKhr.textContent = `សរុប: ${totalKhr.toLocaleString()} ៛`;
+  dom.totalUsd.textContent = `$${totalUsd.toFixed(2)}`;
+}
+
+async function postToScript(payload) {
+  const res = await fetch(APP_CONFIG.googleScriptUrl, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+async function checkout() {
+  if (!state.cart.length) {
+    alert("សូមជ្រើសរើសភេសជ្ជៈជាមុនសិន!");
+    return;
+  }
+
+  dom.checkoutBtn.disabled = true;
+  setTemporaryStatus("⏳ កំពុងរក្សាទុកចូល របាយការណ៍បញ្ជីលក់ & ផ្ញើទៅ Owner...", 0);
+
+  const { totalKhr, totalUsd } = getTotals();
+  const payment = dom.paymentMethod.value;
+
+  const payload = {
+    action: "new_order",
+    items: state.cart.map(item => {
+      const lineKhr = item.priceKhr * item.qty;
+      const lineUsd = roundUpQuarterUsd(lineKhr / APP_CONFIG.exchangeRate);
+      return {
+        name: item.name,
+        sweet: item.sweet,
+        qty: item.qty,
+        price: lineUsd,
+        priceKhr: lineKhr
+      };
+    }),
+    totalUsd,
+    totalKhr,
+    payment
+  };
+
+  try {
+    const result = await postToScript(payload);
+    if (result.status === "success") {
+      clearCart();
+      setTemporaryStatus(`✅ ជោគជ័យ! Order #${result.orderId} បានកត់ចូល របាយការណ៍បញ្ជីលក់`);
+    } else {
+      setTemporaryStatus(`❌ កំហុស៖ ${result.message || "មិនអាចរក្សាទុកបាន"}`, 5000);
+    }
+  } catch (err) {
+    setTemporaryStatus(`❌ មានបញ្ហាការតភ្ជាប់៖ ${err.message}`, 5000);
+  } finally {
+    dom.checkoutBtn.disabled = false;
+  }
+}
+
+async function sendDailySummary() {
+  dom.summaryBtn.disabled = true;
+  setTemporaryStatus("⏳ កំពុងសរុបបញ្ជីប្រចាំថ្ងៃពី របាយការណ៍លក់...", 0);
+
+  try {
+    const result = await postToScript({ action: "daily_summary" });
+    if (result.status === "success") {
+      setTemporaryStatus("✅ បានផ្ញើរបាយការណ៍បិទបញ្ជីទៅ Owner រួចរាល់!");
+    } else if (result.status === "empty") {
+      setTemporaryStatus("ℹ️ ថ្ងៃនេះមិនទាន់មានទិន្នន័យលក់ក្នុង បញ្ជីរបាយការណ៍ទេ។");
+    } else {
+      setTemporaryStatus(`❌ កំហុស៖ ${result.message || "មិនអាចបិទបញ្ជីបាន"}`, 5000);
+    }
+  } catch (err) {
+    setTemporaryStatus(`❌ បរាជ័យ៖ ${err.message}`, 5000);
+  } finally {
+    dom.summaryBtn.disabled = false;
+  }
+}
+
+bindEvents();
+renderCategories();
+renderSweetness();
+renderMenu();
+renderCart();
