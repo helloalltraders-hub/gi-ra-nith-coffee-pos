@@ -590,7 +590,7 @@
 
   <script>
     const APP_CONFIG = Object.freeze({
-      googleScriptUrl: "https://script.google.com/macros/s/AKfycbyvMZjAeAWJbHnjwhzjmEmU1B8AFFP9RAeqhJBzukHFfmgvB5oE7a1TXrT2hStnl5U/exec",
+      googleScriptUrl: "https://script.google.com/macros/s/AKfycbxzO50DBENcwlROcUasaFCyZBfrByAgWdnl_sdBK1LsMbIFAL4yd5-SNZ5auOyUDhho/exec",
       imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
       defaultImage: "iced-americano.png",
       exchangeRate: 4100,
@@ -605,6 +605,7 @@
         { id: "frappe", label: "ក្រឡុក" },
         { id: "cream", label: "គ្រីម" },
         { id: "soda", label: "សូដា" },
+        { id: "soft-drink", label: "ភេសជ្ជៈកំប៉ុង" },
         { id: "food", label: "អាហារ" }
       ]
     });
@@ -620,7 +621,9 @@
       { nameKh: "តែបៃតង ក្ដៅ", nameEn: "Hot Green Tea", priceKhr: 6000, cat: "tea", isHot: true, image: "hot-green-tea.png" },
       { nameKh: "សូកូឡា ក្ដៅ", nameEn: "Hot Chocolate", priceKhr: 6000, cat: "tea", isHot: true, image: "hot-chocolate.png" },
       { nameKh: "កាហ្វេ ទឹកដោះគោ", nameEn: "Milk Coffee", priceKhr: 6000, cat: "coffee", image: "milk-coffee.png" },
+      { nameKh: "កាហ្វេដូង ទឹកដោះគោ", nameEn: "Coconut Milk Coffee", priceKhr: 7000, cat: "coffee", image: "coconut-milk-coffee.png" },
       { nameKh: "កាហ្វេ ហ្វីន", nameEn: "Phin Coffee", priceKhr: 3000, cat: "coffee", image: "phin-coffee.png" },
+      { nameKh: "កាហ្វេដូង ហ្វីន", nameEn: "Coconut Phin Coffee", priceKhr: 5000, cat: "coffee", image: "coconut-phin-coffee.png" },
       { nameKh: "អាយ អាមេរិកខេណូ", nameEn: "Iced Americano", priceKhr: 5000, cat: "coffee", image: APP_CONFIG.defaultImage },
       { nameKh: "អាយ អេប្រេសសូ", nameEn: "Iced Espresso", priceKhr: 5000, cat: "coffee", image: "iced-espresso.png" },
       { nameKh: "អាយ ខាពូឈីណូ", nameEn: "Iced Cappuccino", priceKhr: 6000, cat: "coffee", image: "iced-cappuccino.png" },
@@ -668,7 +671,14 @@
       { nameKh: "ផាសិន សូដា", nameEn: "Passion Soda", priceKhr: 5000, cat: "soda", image: "passion-soda.png" },
       { nameKh: "ប្លូរ ហាវៃ សូដា", nameEn: "Blue Hawaii Soda", priceKhr: 5000, cat: "soda", image: "blue-hawaii-soda.png" },
       { nameKh: "ប្លូរបឺរី សូដា", nameEn: "Blueberry Soda", priceKhr: 5000, cat: "soda", image: "blueberry-soda.png" },
-      { nameKh: "មីកំប៉ុង", nameEn: "Noodles", priceKhr: 2500, cat: "food", image: "noodles.png" }
+      { nameKh: "កូកា កូឡា", nameEn: "Coca Cola", priceKhr: 3000, cat: "soft-drink", image: "coca-cola.png" },
+      { nameKh: "ស្ទីង", nameEn: "Sting", priceKhr: 3000, cat: "soft-drink", image: "sting.png" },
+      { nameKh: "បាកាស", nameEn: "Bacchus", priceKhr: 3000, cat: "soft-drink", image: "bacchus.png" },
+      { nameKh: "គីង កុង", nameEn: "King Kong", priceKhr: 3000, cat: "soft-drink", image: "king-kong.png" },
+      { nameKh: "អិចប្រេស", nameEn: "Express", priceKhr: 3000, cat: "soft-drink", image: "express.png" },
+      { nameKh: "ប៉ូការី ស្វេត", nameEn: "Pocari Sweat", priceKhr: 3500, cat: "soft-drink", image: "pocari-sweat.png" },
+      { nameKh: "មីកំប៉ុង", nameEn: "Noodles", priceKhr: 2500, cat: "food", image: "noodles.png" },
+      { nameKh: "នំ", nameEn: "Donuts", priceKhr: 500, cat: "food", image: "donuts.png" }
     ];
 
     const state = {
