@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Gi Ra Nith Coffee POS</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -14,7 +16,7 @@
 <body>
   <header>
     <div class="brand">
-      <div class="brand-badge">☕</div>
+      <div class="brand-badge" aria-hidden="true">☕</div>
       <div class="brand-text">
         <h1 class="brand-title">Gi Ra Nith Coffee</h1>
         <div class="brand-sub">មិត្តភាពល្អ កាហ្វេល្អ ថ្ងៃល្អ</div>
@@ -24,36 +26,42 @@
     <button class="btn-summary" id="summaryBtn" type="button">📊 បិទបញ្ជី</button>
   </header>
 
-  <div class="controls-wrap">
-    <input
-      class="search-input"
-      id="searchInput"
-      type="search"
-      placeholder="ស្វែងរកភេសជ្ជៈ (ខ្មែរ / English)..."
-    />
+  <main>
+    <section class="controls-wrap" aria-label="Menu Controls">
+      <input
+        class="search-input"
+        id="searchInput"
+        type="search"
+        placeholder="ស្វែងរកភេសជ្ជៈ (ខ្មែរ / English)..."
+        aria-label="ស្វែងរកភេសជ្ជៈ"
+      />
 
-    <div class="category-bar" id="categoryBar"></div>
+      <div class="category-bar" id="categoryBar" role="tablist" aria-label="ប្រភេទភេសជ្ជៈ"></div>
 
-    <div class="sweet-card">
-      <div class="sweet-label">កម្រិតផ្អែម (ចុចលើ item ក្នុង Cart ដើម្បីប្ដូរ)</div>
-      <div class="sweetness-bar" id="sweetnessBar"></div>
-    </div>
-  </div>
+      <div class="sweet-card">
+        <div class="sweet-label">កម្រិតផ្អែម (ចុចលើ item ក្នុង Cart ដើម្បីប្ដូរ)</div>
+        <div class="sweetness-bar" id="sweetnessBar" role="group" aria-label="កម្រិតផ្អែម"></div>
+      </div>
+    </section>
 
-  <div class="menu-grid" id="menuGrid"></div>
+    <section class="menu-grid" id="menuGrid" aria-label="បញ្ជីភេសជ្ជៈ"></section>
+  </main>
 
-  <div class="cart-panel">
+  <aside class="cart-panel" aria-label="កន្ត្រកទំនិញ">
     <div class="cart-header">
       <span>កន្ត្រកទំនិញ / Order Cart</span>
       <span class="cart-pill" id="cartCountBadge">0 cups</span>
     </div>
+
     <div class="cart-list" id="cartList"></div>
+
     <div class="totals">
       <div class="khr" id="totalKhr">សរុប: 0 ៛</div>
       <div class="usd" id="totalUsd">$0.00</div>
     </div>
+
     <div class="actions">
-      <select class="pay-select" id="paymentMethod">
+      <select class="pay-select" id="paymentMethod" aria-label="វិធីទូទាត់">
         <option value="ABA KHQR">ABA KHQR</option>
         <option value="ACLEDA KHQR">ACLEDA KHQR</option>
         <option value="KB PRASAC KHQR">KB PRASAC KHQR</option>
@@ -62,8 +70,9 @@
       <button class="btn-clear" id="clearBtn" type="button">លុប / Clear</button>
       <button class="btn-checkout" id="checkoutBtn" type="button">✅ គិតលុយ</button>
     </div>
-    <div class="status" id="statusText">រួចរាល់សម្រាប់ការលក់ / Ready</div>
-  </div>
+
+    <div class="status" id="statusText" role="status" aria-live="polite">រួចរាល់សម្រាប់ការលក់ / Ready</div>
+  </aside>
 
   <script src="./app.js" defer></script>
 </body>
