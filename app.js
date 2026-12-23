@@ -87,7 +87,7 @@ const MENU = [
   { nameKh: "អិចប្រេស", nameEn: "Express", priceKhr: 3000, cat: "soft-drink", image: "express.png" },
   { nameKh: "ប៉ូការី ស្វេត", nameEn: "Pocari Sweat", priceKhr: 3500, cat: "soft-drink", image: "pocari-sweat.png" },
   { nameKh: "មីកំប៉ុង", nameEn: "Noodles", priceKhr: 2500, cat: "food", image: "noodles.png" },
-  { nameKh: "នំ", nameEn: "Donuts", priceKhr: 500, cat: "food", image: "donuts.png" }
+  { nameKh: "នំ", nameEn: "Donuts", priceKhr: 500, cat: "food", image: "donuts-big.png" }
 ];
 
 const state = {
