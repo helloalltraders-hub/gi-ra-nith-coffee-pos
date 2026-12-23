@@ -1,5 +1,5 @@
 const APP_CONFIG = Object.freeze({
-  googleScriptUrl: "https://script.google.com/macros/s/AKfycbxzO50DBENcwlROcUasaFCyZBfrByAgWdnl_sdBK1LsMbIFAL4yd5-SNZ5auOyUDhho/exec",
+  googleScriptUrl: "https://script.google.com/macros/s/AKfycbzjdpD61-PO2x4WmCQR00Qx8lqspT0gr4_ZxmvAUCuJl6TG1tBaaKbXv9iuDvCEUiy0/exec",
   imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
   defaultImage: "iced-americano.png",
   exchangeRate: 4100,
@@ -95,7 +95,8 @@ const state = {
   sweet: "100%",
   selectedCartIdx: null,
   cart: [],
-  statusResetTimer: null
+  statusResetTimer: null,
+  isSubmitting: false
 };
 
 const dom = {
@@ -150,6 +151,12 @@ function setTemporaryStatus(message, resetAfterMs = APP_CONFIG.statusResetMs) {
       state.statusResetTimer = null;
     }, resetAfterMs);
   }
+}
+
+function findCartIndex_(list, target) {
+  return list.findIndex(
+    c => c.name === target.name && c.priceKhr === target.priceKhr && c.sweet === target.sweet
+  );
 }
 
 function bindEvents() {
@@ -248,12 +255,10 @@ function mergeCart(preferredIdx = 0) {
   let nextIdx = null;
 
   state.cart.forEach((item, idx) => {
-    const found = merged.find(
-      m => m.name === item.name && m.priceKhr === item.priceKhr && m.sweet === item.sweet
-    );
-    if (found) {
-      found.qty += item.qty;
-      if (idx === preferredIdx) nextIdx = merged.indexOf(found);
+    const foundIdx = findCartIndex_(merged, item);
+    if (foundIdx !== -1) {
+      merged[foundIdx].qty += item.qty;
+      if (idx === preferredIdx) nextIdx = foundIdx;
     } else {
       merged.push({ ...item });
       if (idx === preferredIdx) nextIdx = merged.length - 1;
@@ -265,21 +270,19 @@ function mergeCart(preferredIdx = 0) {
 }
 
 function addToCart(item) {
-  const name = formatDisplayName(item);
-  const existingIdx = state.cart.findIndex(
-    c => c.name === name && c.priceKhr === item.priceKhr && c.sweet === state.sweet
-  );
+  const candidate = {
+    name: formatDisplayName(item),
+    priceKhr: item.priceKhr,
+    sweet: state.sweet,
+    qty: 1
+  };
+  const existingIdx = findCartIndex_(state.cart, candidate);
 
   if (existingIdx !== -1) {
     state.cart[existingIdx].qty += 1;
     state.selectedCartIdx = existingIdx;
   } else {
-    state.cart.push({
-      name,
-      priceKhr: item.priceKhr,
-      sweet: state.sweet,
-      qty: 1
-    });
+    state.cart.push(candidate);
     state.selectedCartIdx = state.cart.length - 1;
   }
   renderCart();
@@ -388,19 +391,27 @@ async function postToScript(payload) {
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   });
+  const rawText = await res.text();
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
   }
-  return res.json();
+  try {
+    return JSON.parse(rawText);
+  } catch (_) {
+    throw new Error("Invalid JSON response from server");
+  }
 }
 
 async function checkout() {
+  if (state.isSubmitting) return;
   if (!state.cart.length) {
     alert("សូមជ្រើសរើសភេសជ្ជៈជាមុនសិន!");
     return;
   }
 
+  state.isSubmitting = true;
   dom.checkoutBtn.disabled = true;
+  dom.summaryBtn.disabled = true;
   setTemporaryStatus("⏳ កំពុងរក្សាទុកចូល របាយការណ៍បញ្ជីលក់ & ផ្ញើទៅ Owner...", 0);
 
   const { totalKhr, totalUsd } = getTotals();
@@ -435,12 +446,18 @@ async function checkout() {
   } catch (err) {
     setTemporaryStatus(`❌ មានបញ្ហាការតភ្ជាប់៖ ${err.message}`, 5000);
   } finally {
+    state.isSubmitting = false;
     dom.checkoutBtn.disabled = false;
+    dom.summaryBtn.disabled = false;
   }
 }
 
 async function sendDailySummary() {
+  if (state.isSubmitting) return;
+
+  state.isSubmitting = true;
   dom.summaryBtn.disabled = true;
+  dom.checkoutBtn.disabled = true;
   setTemporaryStatus("⏳ កំពុងសរុបបញ្ជីប្រចាំថ្ងៃពី របាយការណ៍លក់...", 0);
 
   try {
@@ -455,7 +472,9 @@ async function sendDailySummary() {
   } catch (err) {
     setTemporaryStatus(`❌ បរាជ័យ៖ ${err.message}`, 5000);
   } finally {
+    state.isSubmitting = false;
     dom.summaryBtn.disabled = false;
+    dom.checkoutBtn.disabled = false;
   }
 }
 
