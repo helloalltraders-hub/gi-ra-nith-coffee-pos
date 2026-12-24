@@ -80,14 +80,20 @@ const MENU = [
   { nameKh: "ផាសិន សូដា", nameEn: "Passion Soda", priceKhr: 5000, cat: "soda", image: "passion-soda.png" },
   { nameKh: "ប្លូរ ហាវៃ សូដា", nameEn: "Blue Hawaii Soda", priceKhr: 5000, cat: "soda", image: "blue-hawaii-soda.png" },
   { nameKh: "ប្លូរបឺរី សូដា", nameEn: "Blueberry Soda", priceKhr: 5000, cat: "soda", image: "blueberry-soda.png" },
+  { nameKh: "ទឹកពិសារ គុណភាពខ្ពស់", nameEn: "Premium Water", priceKhr: 1000, cat: "soft-drink", image: "premium-water.png" },
+  { nameKh: "ទឹកពិសារ ធម្មតា", nameEn: "Regular Water", priceKhr: 500, cat: "soft-drink", image: "regular-water.png" },
   { nameKh: "កូកា កូឡា", nameEn: "Coca Cola", priceKhr: 3000, cat: "soft-drink", image: "coca-cola.png" },
+  { nameKh: "ប៉ិប ស៊ី", nameEn: "Pepsi", priceKhr: 3000, cat: "soft-drink", image: "pepsi.png" },
   { nameKh: "ស្ទីង", nameEn: "Sting", priceKhr: 3000, cat: "soft-drink", image: "sting.png" },
-  { nameKh: "បាកាស", nameEn: "Bacchus", priceKhr: 3000, cat: "soft-drink", image: "bacchus.png" },
+  { nameKh: "បាកាស", nameEn: "Bacchus", priceKhr: 3500, cat: "soft-drink", image: "bacchus.png" },
+  { nameKh: "វើក", nameEn: "Wurkz", priceKhr: 3000, cat: "soft-drink", image: "wurkz.png" },
   { nameKh: "គីង កុង", nameEn: "King Kong", priceKhr: 3000, cat: "soft-drink", image: "king-kong.png" },
   { nameKh: "អិចប្រេស", nameEn: "Express", priceKhr: 3000, cat: "soft-drink", image: "express.png" },
   { nameKh: "ប៉ូការី ស្វេត", nameEn: "Pocari Sweat", priceKhr: 3500, cat: "soft-drink", image: "pocari-sweat.png" },
   { nameKh: "មីកំប៉ុង", nameEn: "Noodles", priceKhr: 2500, cat: "food", image: "noodles.png" },
-  { nameKh: "នំ", nameEn: "Donuts", priceKhr: 500, cat: "food", image: "donuts-big.png" }
+  { nameKh: "នំកញ្ចប់ ធំ", nameEn: "Cakes-Donuts Big", priceKhr: 1000, cat: "food", image: "cakes-donuts-big.png" },
+  { nameKh: "នំកញ្ចប់ តូច", nameEn: "Cakes-Donuts Small", priceKhr: 500, cat: "food", image: "cakes-donuts-small.png" },
+  { nameKh: "ស្ករគ្រាប់", nameEn: "Candy", priceKhr: 500, cat: "food", image: "candy.png" }
 ];
 
 const state = {
