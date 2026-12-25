@@ -93,9 +93,8 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding: 11px 16px;
-  background: rgba(11, 17, 32, 0.92);
-  backdrop-filter: blur(14px);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  background: #0b1120;
   border-bottom: 1px solid var(--border);
 }
 
@@ -464,7 +463,8 @@ header {
   margin-bottom: 4px;
 }
 
-.cart-list:empty {
+.cart-list:empty,
+.cart-panel.is-empty .cart-list {
   display: none;
 }
 
