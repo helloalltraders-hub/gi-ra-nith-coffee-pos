@@ -1,6 +1,6 @@
 const CONFIG = Object.freeze({
-  botToken: "ដាក់_BOT_TOKEN_របស់អ្នកនៅទីនេះ",
-  chatId: "ដាក់_GROUP_CHAT_ID_របស់អ្នកនៅទីនេះ",
+  botToken: "9140906118:AAEANn6wbGx6phel5JWj-OhqwIGiMZjEe3Y",
+  chatId: "-1005826911305",
   sheetName: "Sales",
   timeZone: "Asia/Phnom_Penh",
   lockTimeoutMs: 10000
