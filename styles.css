@@ -33,7 +33,7 @@
   --font-en: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-app: var(--font-kh), var(--font-en);
 
-  --cart-reserve-height: 280px;
+  --cart-reserve-height: 245px;
   --radius-sm: 9px;
   --radius-md: 12px;
   --radius-lg: 17px;
@@ -430,7 +430,7 @@ header {
   right: 0;
   bottom: 0;
   z-index: 30;
-  padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
   background: rgba(17, 24, 39, 0.96);
   backdrop-filter: blur(16px);
   border-top: 1px solid var(--border);
@@ -458,13 +458,13 @@ header {
 }
 
 .cart-list {
-  max-height: 116px;
+  max-height: 92px;
   overflow-y: auto;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .cart-empty {
-  padding: 12px 0;
+  padding: 6px 0;
   color: var(--muted);
   font-size: 12.5px;
   text-align: center;
@@ -542,7 +542,7 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 6px 2px 9px;
+  padding: 4px 2px 6px;
   border-top: 1px solid rgba(148, 163, 184, 0.14);
   font-variant-numeric: tabular-nums;
 }
@@ -570,7 +570,7 @@ header {
 .pay-select,
 .btn-clear,
 .btn-checkout {
-  height: 46px;
+  height: 42px;
   min-width: 0;
   border: none;
   border-radius: var(--radius-md);
