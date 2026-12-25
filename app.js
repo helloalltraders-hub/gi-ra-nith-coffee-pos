@@ -1,11 +1,11 @@
 const APP_CONFIG = Object.freeze({
-  googleScriptUrl: "https://script.google.com/macros/s/AKfycbz-mfse-VXECmXJ1CARfNHJ2ov_Zn22nYQvABemLLlR_Gxv81WfwZgztyPZcrTLYGNz/exec",
+  googleScriptUrl: "https://script.google.com/macros/s/AKfycbwwdfCaPvxZf0T1tHOC1P7yMaRcH9Liu_32YidTywY3EWdEScM0Cs6gLW7MqFmAnltv/exec",
   imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
   defaultImage: "iced-americano.png",
   exchangeRate: 4100,
   readyStatusText: "រួចរាល់សម្រាប់ការលក់ / Ready",
   statusResetMs: 4000,
-  sweets: ["0%", "10%", "25%", "40%", "50%", "75%", "100%"],
+  sweets: Object.freeze(["0%", "10%", "25%", "40%", "50%", "75%", "100%"]),
   noSweetCategories: Object.freeze(["soft-drink", "food"]),
   categories: Object.freeze([
     { id: "all", label: "ទាំងអស់" },
@@ -111,6 +111,7 @@ const dom = {
   categoryBar: document.getElementById("categoryBar"),
   sweetnessBar: document.getElementById("sweetnessBar"),
   menuGrid: document.getElementById("menuGrid"),
+  cartPanel: document.querySelector(".cart-panel"),
   cartList: document.getElementById("cartList"),
   cartCountBadge: document.getElementById("cartCountBadge"),
   totalKhr: document.getElementById("totalKhr"),
@@ -191,13 +192,14 @@ function setSubmittingState_(submitting) {
 }
 
 function bindEvents() {
-  dom.searchInput.addEventListener("input", renderMenu);
-  dom.clearBtn.addEventListener("click", clearCart);
-  dom.checkoutBtn.addEventListener("click", checkout);
-  dom.summaryBtn.addEventListener("click", sendDailySummary);
+  if (dom.searchInput) dom.searchInput.addEventListener("input", renderMenu);
+  if (dom.clearBtn) dom.clearBtn.addEventListener("click", clearCart);
+  if (dom.checkoutBtn) dom.checkoutBtn.addEventListener("click", checkout);
+  if (dom.summaryBtn) dom.summaryBtn.addEventListener("click", sendDailySummary);
 }
 
 function renderCategories() {
+  if (!dom.categoryBar) return;
   dom.categoryBar.innerHTML = "";
   APP_CONFIG.categories.forEach(cat => {
     const btn = document.createElement("button");
@@ -216,6 +218,7 @@ function renderCategories() {
 }
 
 function renderSweetness() {
+  if (!dom.sweetnessBar) return;
   dom.sweetnessBar.innerHTML = "";
   APP_CONFIG.sweets.forEach(sweet => {
     const btn = document.createElement("button");
@@ -229,7 +232,8 @@ function renderSweetness() {
 }
 
 function renderMenu() {
-  const query = (dom.searchInput.value || "").trim().toLowerCase();
+  if (!dom.menuGrid) return;
+  const query = (dom.searchInput?.value || "").trim().toLowerCase();
   const filtered = MENU.filter(item => {
     const matchCat =
       state.category === "all" ||
@@ -359,7 +363,11 @@ function getTotals() {
 }
 
 function renderCart() {
+  if (!dom.cartList) return;
   dom.cartList.innerHTML = "";
+  if (dom.cartPanel) {
+    dom.cartPanel.classList.toggle("is-empty", state.cart.length === 0);
+  }
 
   if (!state.cart.length) {
     const empty = document.createElement("div");
@@ -423,9 +431,9 @@ function renderCart() {
   }
 
   const { totalKhr, totalUsd, totalCups } = getTotals();
-  dom.cartCountBadge.textContent = `${totalCups} cups`;
-  dom.totalKhr.textContent = `សរុប: ${totalKhr.toLocaleString()} ៛`;
-  dom.totalUsd.textContent = `$${totalUsd.toFixed(2)}`;
+  if (dom.cartCountBadge) dom.cartCountBadge.textContent = `${totalCups} cups`;
+  if (dom.totalKhr) dom.totalKhr.textContent = `សរុប: ${totalKhr.toLocaleString()} ៛`;
+  if (dom.totalUsd) dom.totalUsd.textContent = `$${totalUsd.toFixed(2)}`;
 }
 
 async function postToScript(payload) {
@@ -456,7 +464,7 @@ async function checkout() {
   setTemporaryStatus("⏳ កំពុងរក្សាទុកចូល របាយការណ៍បញ្ជីលក់ & ផ្ញើទៅ Owner...", 0);
 
   const { totalKhr, totalUsd } = getTotals();
-  const payment = dom.paymentMethod.value;
+  const payment = dom.paymentMethod?.value || "Unknown";
 
   const payload = {
     action: "new_order",
