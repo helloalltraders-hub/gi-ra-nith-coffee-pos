@@ -93,7 +93,7 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) 16px 12px;
   background: #0b1120;
   border-bottom: 1px solid var(--border);
 }
