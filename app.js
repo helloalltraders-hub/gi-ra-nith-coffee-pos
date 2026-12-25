@@ -1,12 +1,13 @@
 const APP_CONFIG = Object.freeze({
-  googleScriptUrl: "https://script.google.com/macros/s/AKfycbzjdpD61-PO2x4WmCQR00Qx8lqspT0gr4_ZxmvAUCuJl6TG1tBaaKbXv9iuDvCEUiy0/exec",
+  googleScriptUrl: "https://script.google.com/macros/s/AKfycbz-mfse-VXECmXJ1CARfNHJ2ov_Zn22nYQvABemLLlR_Gxv81WfwZgztyPZcrTLYGNz/exec",
   imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
   defaultImage: "iced-americano.png",
   exchangeRate: 4100,
   readyStatusText: "រួចរាល់សម្រាប់ការលក់ / Ready",
   statusResetMs: 4000,
   sweets: ["0%", "10%", "25%", "40%", "50%", "75%", "100%"],
-  categories: [
+  noSweetCategories: Object.freeze(["soft-drink", "food"]),
+  categories: Object.freeze([
     { id: "all", label: "ទាំងអស់" },
     { id: "hot", label: "ក្ដៅ" },
     { id: "coffee", label: "កាហ្វេ" },
@@ -16,7 +17,7 @@ const APP_CONFIG = Object.freeze({
     { id: "soda", label: "សូដា" },
     { id: "soft-drink", label: "ភេសជ្ជៈកំប៉ុង" },
     { id: "food", label: "អាហារ" }
-  ]
+  ])
 });
 
 const MENU = [
@@ -121,6 +122,17 @@ const dom = {
   statusText: document.getElementById("statusText")
 };
 
+function supportsSweetness(cat) {
+  return !APP_CONFIG.noSweetCategories.includes(cat);
+}
+
+function normalizeCartItem_(item) {
+  return {
+    ...item,
+    sweet: supportsSweetness(item.cat) ? (item.sweet || state.sweet) : null
+  };
+}
+
 function escapeHtml_(value) {
   return String(value)
     .replace(/&/g, "&amp;")
@@ -146,6 +158,7 @@ function resolveImageUrl(image) {
 }
 
 function setTemporaryStatus(message, resetAfterMs = APP_CONFIG.statusResetMs) {
+  if (!dom.statusText) return;
   dom.statusText.textContent = message;
   if (state.statusResetTimer !== null) {
     clearTimeout(state.statusResetTimer);
@@ -161,8 +174,20 @@ function setTemporaryStatus(message, resetAfterMs = APP_CONFIG.statusResetMs) {
 
 function findCartIndex_(list, target) {
   return list.findIndex(
-    c => c.name === target.name && c.priceKhr === target.priceKhr && c.sweet === target.sweet
+    c =>
+      c.name === target.name &&
+      c.priceKhr === target.priceKhr &&
+      c.cat === target.cat &&
+      c.sweet === target.sweet
   );
+}
+
+function setSubmittingState_(submitting) {
+  state.isSubmitting = submitting;
+  if (dom.checkoutBtn) dom.checkoutBtn.disabled = submitting;
+  if (dom.summaryBtn) dom.summaryBtn.disabled = submitting;
+  if (dom.clearBtn) dom.clearBtn.disabled = submitting;
+  if (dom.paymentMethod) dom.paymentMethod.disabled = submitting;
 }
 
 function bindEvents() {
@@ -179,6 +204,8 @@ function renderCategories() {
     btn.type = "button";
     btn.className = "cat-btn" + (cat.id === state.category ? " active" : "");
     btn.textContent = cat.label;
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(cat.id === state.category));
     btn.addEventListener("click", () => {
       state.category = cat.id;
       renderCategories();
@@ -195,6 +222,7 @@ function renderSweetness() {
     btn.type = "button";
     btn.className = "sweet-btn" + (sweet === state.sweet ? " active" : "");
     btn.textContent = sweet;
+    btn.setAttribute("aria-pressed", String(sweet === state.sweet));
     btn.addEventListener("click", () => applySweetness(sweet));
     dom.sweetnessBar.appendChild(btn);
   });
@@ -252,7 +280,10 @@ function applySweetness(newSweet) {
   state.sweet = newSweet;
   renderSweetness();
   if (state.selectedCartIdx !== null && state.cart[state.selectedCartIdx]) {
-    updateCartItemSweetness(state.selectedCartIdx, newSweet);
+    const selectedItem = state.cart[state.selectedCartIdx];
+    if (supportsSweetness(selectedItem.cat)) {
+      updateCartItemSweetness(state.selectedCartIdx, newSweet);
+    }
   }
 }
 
@@ -261,12 +292,13 @@ function mergeCart(preferredIdx = 0) {
   let nextIdx = null;
 
   state.cart.forEach((item, idx) => {
-    const foundIdx = findCartIndex_(merged, item);
+    const normalizedItem = normalizeCartItem_(item);
+    const foundIdx = findCartIndex_(merged, normalizedItem);
     if (foundIdx !== -1) {
-      merged[foundIdx].qty += item.qty;
+      merged[foundIdx].qty += normalizedItem.qty;
       if (idx === preferredIdx) nextIdx = foundIdx;
     } else {
-      merged.push({ ...item });
+      merged.push(normalizedItem);
       if (idx === preferredIdx) nextIdx = merged.length - 1;
     }
   });
@@ -276,12 +308,13 @@ function mergeCart(preferredIdx = 0) {
 }
 
 function addToCart(item) {
-  const candidate = {
+  const candidate = normalizeCartItem_({
     name: formatDisplayName(item),
+    cat: item.cat,
     priceKhr: item.priceKhr,
     sweet: state.sweet,
     qty: 1
-  };
+  });
   const existingIdx = findCartIndex_(state.cart, candidate);
 
   if (existingIdx !== -1) {
@@ -295,8 +328,9 @@ function addToCart(item) {
 }
 
 function updateCartItemSweetness(idx, newSweet) {
-  if (!state.cart[idx]) return;
-  state.cart[idx].sweet = newSweet;
+  const item = state.cart[idx];
+  if (!item || !supportsSweetness(item.cat)) return;
+  item.sweet = newSweet;
   mergeCart(idx);
   renderCart();
 }
@@ -352,16 +386,19 @@ function renderCart() {
       controls.className = "qty-controls";
       controls.addEventListener("click", e => e.stopPropagation());
 
-      const sweetSelect = document.createElement("select");
-      sweetSelect.className = "cart-sweet-select";
-      APP_CONFIG.sweets.forEach(s => {
-        const opt = document.createElement("option");
-        opt.value = s;
-        opt.textContent = s;
-        opt.selected = s === item.sweet;
-        sweetSelect.appendChild(opt);
-      });
-      sweetSelect.addEventListener("change", () => updateCartItemSweetness(idx, sweetSelect.value));
+      if (supportsSweetness(item.cat)) {
+        const sweetSelect = document.createElement("select");
+        sweetSelect.className = "cart-sweet-select";
+        APP_CONFIG.sweets.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s;
+          opt.textContent = s;
+          opt.selected = s === item.sweet;
+          sweetSelect.appendChild(opt);
+        });
+        sweetSelect.addEventListener("change", () => updateCartItemSweetness(idx, sweetSelect.value));
+        controls.appendChild(sweetSelect);
+      }
 
       const sub = document.createElement("span");
       sub.className = "qty-sub";
@@ -379,7 +416,7 @@ function renderCart() {
       plusBtn.textContent = "+";
       plusBtn.addEventListener("click", () => changeQty(idx, 1));
 
-      controls.append(sweetSelect, sub, minusBtn, plusBtn);
+      controls.append(sub, minusBtn, plusBtn);
       row.append(title, controls);
       dom.cartList.appendChild(row);
     });
@@ -415,9 +452,7 @@ async function checkout() {
     return;
   }
 
-  state.isSubmitting = true;
-  dom.checkoutBtn.disabled = true;
-  dom.summaryBtn.disabled = true;
+  setSubmittingState_(true);
   setTemporaryStatus("⏳ កំពុងរក្សាទុកចូល របាយការណ៍បញ្ជីលក់ & ផ្ញើទៅ Owner...", 0);
 
   const { totalKhr, totalUsd } = getTotals();
@@ -430,7 +465,7 @@ async function checkout() {
       const lineUsd = roundUpQuarterUsd(lineKhr / APP_CONFIG.exchangeRate);
       return {
         name: item.name,
-        sweet: item.sweet,
+        sweet: supportsSweetness(item.cat) ? (item.sweet || "100%") : "-",
         qty: item.qty,
         price: lineUsd,
         priceKhr: lineKhr
@@ -452,18 +487,14 @@ async function checkout() {
   } catch (err) {
     setTemporaryStatus(`❌ មានបញ្ហាការតភ្ជាប់៖ ${err.message}`, 5000);
   } finally {
-    state.isSubmitting = false;
-    dom.checkoutBtn.disabled = false;
-    dom.summaryBtn.disabled = false;
+    setSubmittingState_(false);
   }
 }
 
 async function sendDailySummary() {
   if (state.isSubmitting) return;
 
-  state.isSubmitting = true;
-  dom.summaryBtn.disabled = true;
-  dom.checkoutBtn.disabled = true;
+  setSubmittingState_(true);
   setTemporaryStatus("⏳ កំពុងសរុបបញ្ជីប្រចាំថ្ងៃពី របាយការណ៍លក់...", 0);
 
   try {
@@ -478,9 +509,7 @@ async function sendDailySummary() {
   } catch (err) {
     setTemporaryStatus(`❌ បរាជ័យ៖ ${err.message}`, 5000);
   } finally {
-    state.isSubmitting = false;
-    dom.summaryBtn.disabled = false;
-    dom.checkoutBtn.disabled = false;
+    setSubmittingState_(false);
   }
 }
 
