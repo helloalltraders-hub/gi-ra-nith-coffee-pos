@@ -1,5 +1,5 @@
 const APP_CONFIG = Object.freeze({
-  googleScriptUrl: "https://script.google.com/macros/s/AKfycbwYqeUqUDugZ2qMSknek1N57WEz1rlRlykxvtzrqsGqd35lI6sJH4dxu-uvw1rHhNjh/exec",
+  googleScriptUrl: "https://script.google.com/macros/s/AKfycbzh5JWqFPru1D9iYB59kdcqVGcNNVJQFjDLiVo-JjRw3YFaEjXSUyH0fo6wy2MUecXi/exec",
   imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
   defaultImage: "iced-americano.png",
   exchangeRate: 4100,
