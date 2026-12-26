@@ -1,5 +1,5 @@
 const APP_CONFIG = Object.freeze({
-  googleScriptUrl: "https://script.google.com/macros/s/AKfycbzh5JWqFPru1D9iYB59kdcqVGcNNVJQFjDLiVo-JjRw3YFaEjXSUyH0fo6wy2MUecXi/exec",
+  googleScriptUrl: "https://script.google.com/macros/s/AKfycbz-tCTWlYtvGVHxbNRWPEs9jz2T0KliVkhfjS8t079HOx0pcs317GEWp5VZpPqC7VaJ/exec",
   imageBaseUrl: "https://raw.githubusercontent.com/helloalltraders-hub/gi-ra-nith-coffee-pos/main/",
   defaultImage: "iced-americano.png",
   exchangeRate: 4100,
@@ -194,7 +194,7 @@ function setSubmittingState_(submitting) {
   if (dom.paymentMethod) dom.paymentMethod.disabled = submitting;
 }
 
-function lockCartScrollSync_(durationMs = 200) {
+function lockCartScrollSync_(durationMs = 220) {
   state.cartSyncLocked = true;
   if (state.cartSyncLockTimer !== null) {
     clearTimeout(state.cartSyncLockTimer);
@@ -387,7 +387,7 @@ function addToCart(item) {
     state.selectedCartIdx = state.cart.length - 1;
   }
 
-  lockCartScrollSync_(220);
+  lockCartScrollSync_(240);
   renderCart({ focusSelected: true });
 }
 
@@ -398,6 +398,7 @@ function updateCartItemSweetness(idx, newSweet) {
   state.sweet = newSweet;
   renderSweetness();
   mergeCart(idx);
+  lockCartScrollSync_(220);
   renderCart({ focusSelected: true });
 }
 
@@ -410,6 +411,7 @@ function changeQty(idx, delta) {
   } else {
     state.selectedCartIdx = idx;
   }
+  lockCartScrollSync_(200);
   renderCart({ focusSelected: true });
 }
 
@@ -446,6 +448,7 @@ function renderCart(options = {}) {
       row.addEventListener("click", () => {
         state.selectedCartIdx = idx;
         syncSweetnessBarToSelectedItem_();
+        lockCartScrollSync_(200);
         renderCart({ focusSelected: true });
       });
 
