@@ -104,6 +104,8 @@ const state = {
   cart: [],
   statusResetTimer: null,
   cartScrollTimer: null,
+  cartSyncLockTimer: null,
+  cartSyncLocked: false,
   isSubmitting: false
 };
 
@@ -192,6 +194,17 @@ function setSubmittingState_(submitting) {
   if (dom.paymentMethod) dom.paymentMethod.disabled = submitting;
 }
 
+function lockCartScrollSync_(durationMs = 200) {
+  state.cartSyncLocked = true;
+  if (state.cartSyncLockTimer !== null) {
+    clearTimeout(state.cartSyncLockTimer);
+  }
+  state.cartSyncLockTimer = setTimeout(() => {
+    state.cartSyncLocked = false;
+    state.cartSyncLockTimer = null;
+  }, durationMs);
+}
+
 function syncSweetnessBarToSelectedItem_() {
   if (state.selectedCartIdx === null) return;
   const item = state.cart[state.selectedCartIdx];
@@ -203,7 +216,7 @@ function syncSweetnessBarToSelectedItem_() {
 }
 
 function handleCartScrollSync_() {
-  if (!dom.cartList || !state.cart.length) return;
+  if (state.cartSyncLocked || !dom.cartList || !state.cart.length) return;
   const rows = dom.cartList.querySelectorAll(".cart-row");
   if (!rows.length) return;
 
@@ -236,6 +249,7 @@ function bindEvents() {
   if (dom.summaryBtn) dom.summaryBtn.addEventListener("click", sendDailySummary);
   if (dom.cartList) {
     dom.cartList.addEventListener("scroll", () => {
+      if (state.cartSyncLocked) return;
       clearTimeout(state.cartScrollTimer);
       state.cartScrollTimer = setTimeout(handleCartScrollSync_, 80);
     }, { passive: true });
@@ -373,8 +387,8 @@ function addToCart(item) {
     state.selectedCartIdx = state.cart.length - 1;
   }
 
-  renderCart();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  lockCartScrollSync_(220);
+  renderCart({ focusSelected: true });
 }
 
 function updateCartItemSweetness(idx, newSweet) {
@@ -384,7 +398,7 @@ function updateCartItemSweetness(idx, newSweet) {
   state.sweet = newSweet;
   renderSweetness();
   mergeCart(idx);
-  renderCart();
+  renderCart({ focusSelected: true });
 }
 
 function changeQty(idx, delta) {
@@ -393,8 +407,10 @@ function changeQty(idx, delta) {
   if (state.cart[idx].qty <= 0) {
     state.cart.splice(idx, 1);
     state.selectedCartIdx = state.cart.length ? Math.min(idx, state.cart.length - 1) : null;
+  } else {
+    state.selectedCartIdx = idx;
   }
-  renderCart();
+  renderCart({ focusSelected: true });
 }
 
 function clearCart() {
@@ -410,7 +426,8 @@ function getTotals() {
   return { totalKhr, totalUsd, totalCups };
 }
 
-function renderCart() {
+function renderCart(options = {}) {
+  const { focusSelected = false } = options;
   if (!dom.cartList) return;
   dom.cartList.innerHTML = "";
   if (dom.cartPanel) {
@@ -429,7 +446,7 @@ function renderCart() {
       row.addEventListener("click", () => {
         state.selectedCartIdx = idx;
         syncSweetnessBarToSelectedItem_();
-        renderCart();
+        renderCart({ focusSelected: true });
       });
 
       const title = document.createElement("span");
@@ -479,7 +496,16 @@ function renderCart() {
     });
   }
 
-  dom.cartList.scrollTop = dom.cartList.scrollHeight;
+  requestAnimationFrame(() => {
+    if (!dom.cartList) return;
+    dom.cartList.scrollTop = dom.cartList.scrollHeight;
+    if (focusSelected && state.selectedCartIdx !== null) {
+      const selectedRow = dom.cartList.children[state.selectedCartIdx];
+      if (selectedRow && typeof selectedRow.scrollIntoView === "function") {
+        selectedRow.scrollIntoView({ block: "nearest" });
+      }
+    }
+  });
 
   const { totalKhr, totalUsd, totalCups } = getTotals();
   if (dom.cartCountBadge) dom.cartCountBadge.textContent = `${totalCups} cups`;
