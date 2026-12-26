@@ -58,7 +58,7 @@ const MENU = [
   { nameKh: "ត្រាវដំឡូង ទឹកដោះគោ", nameEn: "Taro-Potato Milk Tea", priceKhr: 4000, cat: "tea", image: "taro-potato-milk-tea.png" },
   { nameKh: "ត្រាវដំឡូងគុជ ទឹកដោះគោ", nameEn: "Taro-Potato Milk Boba Tea", priceKhr: 5000, cat: "tea", image: "taro-potato-milk-boba-tea.png" },
   { nameKh: "តែមេអំបៅ ទឹកដោះគោ", nameEn: "Butterfly Milk Tea", priceKhr: 4000, cat: "tea", image: "butterfly-pea-flower-milk-tea.png" },
-  { nameKh: "តែមេអំបៅ គុជ", nameEn: "Butterfly Boba Tea", priceKhr: 5000, cat: "tea", image: "butterfly-pea-flower-boba-tea.png" },
+  { nameKh: "តែមេអំបៅ គុជ", nameEn: "Butterfly Milk Boba Tea", priceKhr: 5000, cat: "tea", image: "butterfly-pea-flower-boba-tea.png" },
   { nameKh: "តែមេអំបៅ ដូងក្រអូប", nameEn: "Coconut Butterfly Milk Tea", priceKhr: 5000, cat: "tea", image: "coconut-butterfly-pea-flower-milk-tea.png" },
   { nameKh: "តែមេអំបៅគុជ ដូងក្រអូប", nameEn: "Coconut Butterfly Boba Tea", priceKhr: 6000, cat: "tea", image: "coconut-butterfly-pea-flower-boba-tea.png" },
   { nameKh: "តែបៃតង ទឹកដោះគោ", nameEn: "Green Tea Milk", priceKhr: 4000, cat: "tea", image: "green-tea-milk.png" },
