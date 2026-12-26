@@ -366,15 +366,15 @@ function addToCart(item) {
   const existingIdx = findCartIndex_(state.cart, candidate);
 
   if (existingIdx !== -1) {
-    const [existingItem] = state.cart.splice(existingIdx, 1);
-    existingItem.qty += 1;
-    state.cart.unshift(existingItem);
+    state.cart[existingIdx].qty += 1;
+    state.selectedCartIdx = existingIdx;
   } else {
-    state.cart.unshift(candidate);
+    state.cart.push(candidate);
+    state.selectedCartIdx = state.cart.length - 1;
   }
 
-  state.selectedCartIdx = 0;
   renderCart();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function updateCartItemSweetness(idx, newSweet) {
@@ -479,7 +479,7 @@ function renderCart() {
     });
   }
 
-  dom.cartList.scrollTop = 0;
+  dom.cartList.scrollTop = dom.cartList.scrollHeight;
 
   const { totalKhr, totalUsd, totalCups } = getTotals();
   if (dom.cartCountBadge) dom.cartCountBadge.textContent = `${totalCups} cups`;
