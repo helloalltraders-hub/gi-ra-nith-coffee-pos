@@ -103,6 +103,7 @@ const state = {
   selectedCartIdx: null,
   cart: [],
   statusResetTimer: null,
+  cartScrollTimer: null,
   isSubmitting: false
 };
 
@@ -191,11 +192,54 @@ function setSubmittingState_(submitting) {
   if (dom.paymentMethod) dom.paymentMethod.disabled = submitting;
 }
 
+function syncSweetnessBarToSelectedItem_() {
+  if (state.selectedCartIdx === null) return;
+  const item = state.cart[state.selectedCartIdx];
+  if (!item || !supportsSweetness(item.cat) || !item.sweet) return;
+  if (state.sweet !== item.sweet) {
+    state.sweet = item.sweet;
+    renderSweetness();
+  }
+}
+
+function handleCartScrollSync_() {
+  if (!dom.cartList || !state.cart.length) return;
+  const rows = dom.cartList.querySelectorAll(".cart-row");
+  if (!rows.length) return;
+
+  const listRect = dom.cartList.getBoundingClientRect();
+  let closestIdx = 0;
+  let closestDist = Infinity;
+
+  rows.forEach((row, idx) => {
+    const rect = row.getBoundingClientRect();
+    const dist = Math.abs(rect.top - listRect.top);
+    if (dist < closestDist) {
+      closestDist = dist;
+      closestIdx = idx;
+    }
+  });
+
+  if (state.selectedCartIdx !== closestIdx) {
+    state.selectedCartIdx = closestIdx;
+    rows.forEach((row, idx) => {
+      row.classList.toggle("selected", idx === closestIdx);
+    });
+    syncSweetnessBarToSelectedItem_();
+  }
+}
+
 function bindEvents() {
   if (dom.searchInput) dom.searchInput.addEventListener("input", renderMenu);
   if (dom.clearBtn) dom.clearBtn.addEventListener("click", clearCart);
   if (dom.checkoutBtn) dom.checkoutBtn.addEventListener("click", checkout);
   if (dom.summaryBtn) dom.summaryBtn.addEventListener("click", sendDailySummary);
+  if (dom.cartList) {
+    dom.cartList.addEventListener("scroll", () => {
+      clearTimeout(state.cartScrollTimer);
+      state.cartScrollTimer = setTimeout(handleCartScrollSync_, 80);
+    }, { passive: true });
+  }
 }
 
 function renderCategories() {
@@ -322,12 +366,14 @@ function addToCart(item) {
   const existingIdx = findCartIndex_(state.cart, candidate);
 
   if (existingIdx !== -1) {
-    state.cart[existingIdx].qty += 1;
-    state.selectedCartIdx = existingIdx;
+    const [existingItem] = state.cart.splice(existingIdx, 1);
+    existingItem.qty += 1;
+    state.cart.unshift(existingItem);
   } else {
-    state.cart.push(candidate);
-    state.selectedCartIdx = state.cart.length - 1;
+    state.cart.unshift(candidate);
   }
+
+  state.selectedCartIdx = 0;
   renderCart();
 }
 
@@ -335,6 +381,8 @@ function updateCartItemSweetness(idx, newSweet) {
   const item = state.cart[idx];
   if (!item || !supportsSweetness(item.cat)) return;
   item.sweet = newSweet;
+  state.sweet = newSweet;
+  renderSweetness();
   mergeCart(idx);
   renderCart();
 }
@@ -380,6 +428,7 @@ function renderCart() {
       row.className = "cart-row" + (idx === state.selectedCartIdx ? " selected" : "");
       row.addEventListener("click", () => {
         state.selectedCartIdx = idx;
+        syncSweetnessBarToSelectedItem_();
         renderCart();
       });
 
@@ -430,26 +479,36 @@ function renderCart() {
     });
   }
 
+  dom.cartList.scrollTop = 0;
+
   const { totalKhr, totalUsd, totalCups } = getTotals();
   if (dom.cartCountBadge) dom.cartCountBadge.textContent = `${totalCups} cups`;
   if (dom.totalKhr) dom.totalKhr.textContent = `សរុប: ${totalKhr.toLocaleString()} ៛`;
   if (dom.totalUsd) dom.totalUsd.textContent = `$${totalUsd.toFixed(2)}`;
 }
 
-async function postToScript(payload) {
-  const res = await fetch(APP_CONFIG.googleScriptUrl, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload)
-  });
-  const rawText = await res.text();
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
-  }
+async function postToScript(payload, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
-    return JSON.parse(rawText);
-  } catch (_) {
-    throw new Error("Invalid JSON response from server");
+    const res = await fetch(APP_CONFIG.googleScriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    const rawText = await res.text();
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    try {
+      return JSON.parse(rawText);
+    } catch (_) {
+      throw new Error("Invalid JSON response from server");
+    }
+  } finally {
+    clearTimeout(timer);
   }
 }
 
