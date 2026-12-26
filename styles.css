@@ -33,7 +33,7 @@
   --font-en: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-app: var(--font-kh), var(--font-en);
 
-  --cart-reserve-height: 210px;
+  --cart-reserve-height: 295px;
   --radius-sm: 9px;
   --radius-md: 12px;
   --radius-lg: 17px;
@@ -458,7 +458,7 @@ header {
 }
 
 .cart-list {
-  max-height: 84px;
+  max-height: 168px;
   overflow-y: auto;
   margin-bottom: 4px;
 }
